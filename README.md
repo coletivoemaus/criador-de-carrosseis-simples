@@ -1,54 +1,67 @@
-# criador-de-carrosseis-simples
+# criador-de-carrosseis-simples · Coletivo Emaús
 
-**Versão simples** do criador de carrosséis. É a mesma skill sem dois seletores: não tem ajuste de fidelidade (sem referência, o visual é o padrão-base; com referência, a referência manda no visual inteiro, sempre) e não tem escolha de estilo de música no carrossel vivo (uma só, a editorial). A versão completa, com os dois seletores, roda dentro do Design OS.
+Skill do Claude Code que monta os carrosséis do Instagram do **Coletivo Emaús** ([@coletivo_emaus](https://www.instagram.com/coletivo_emaus/)) em 3:4, 1080x1440.
 
-Skill do Claude Code pra criar carrosséis do Instagram de nível de diretor de arte, do tema à entrega: estratégia, estrutura narrativa em seis posições, copy slide a slide com legenda e CTA, capa em cinco passos, design em código puro (um HTML por slide, texto de verdade, PNG 1080x1350), crítica com notas até ficar bom e, opcionalmente, a versão viva (cada slide em MP4 em loop).
+Cada carrossel começa com as mesmas perguntas: vai enviar as fotos ou gerar no Higgsfield (quantas, com quais referências)? Quantos slides? Quer texto nas imagens? Que tipo de post é, e qual fonte (Helvetica Neue ou uma das três da marca)? Quer animar um slide, alguns ou o carrossel todo?
 
-A gramática vem do estudo de 19 carrosséis e 17 reels do @growithalex (Alex, Creative Strategist) mais dois vídeos dele, organizada em três camadas:
+E entrega:
+- **PSD único, sem corte**: largura = 1080 × nº de slides, altura 1440; uma pasta por slide com a foto, a sombra de leitura e **cada texto numa camada de texto editável**; linhas-guia em cada divisa. `node scripts/psd.mjs carrossel.json`
+- **Animado**: MP4 1080x1440 por slide (texto entrando palavra por palavra ou subindo, câmera lenta na foto ou o clipe animado no Higgsfield como fundo) e, se pedir, um MP4 único. Sem PSD. `node scripts/animar.mjs carrossel.json [--slides 1,3 | --todos] [--junto]`
 
-| Camada | O que é | Peso |
-|---|---|---|
-| **Invariantes** | O que faz qualquer carrossel funcionar: as seis perguntas das posições, uma ideia por frase, capa legível em miniatura, CTA como continuação. | Sempre. |
-| **Padrão-base** | O default visual e de copy: serifa display gigante, grotesk de apoio, um acento, linho e tecido com textura, fórmulas de capa, slide 2, regra, virada, CTA e legenda. | Ponto de partida. |
-| **Variações** | Quando sair do padrão (arquétipo, tom, marca, formato) e como derivar uma fórmula nova a partir do mecanismo. | Só com motivo escrito no BRIEF. |
+O roteiro dos dois é o mesmo `carrossel.json` (modelo em `assets/templates/carrossel-exemplo.json`). A marca inteira (o que performa na conta, tom, imagens, gramática do texto, fonte por tipo de post) está em `references/11-marca-emaus.md`.
+
+| PSD com texto em camadas | Animado (quadros) |
+|---|---|
+| ![](assets/exemplos/aprovado/emaus-psd-com-texto.jpg) | ![](assets/exemplos/aprovado/emaus-animado-palavra.jpg) |
 
 ## Instalar
 
 ```bash
-git clone https://github.com/Felpborges/criador-de-carrosseis-simples.git ~/.claude/skills/criador-de-carrosseis-simples
+git clone https://github.com/coletivoemaus/criador-de-carrosseis-simples.git ~/.claude/skills/criador-de-carrosseis-simples
+cd ~/.claude/skills/criador-de-carrosseis-simples && npm i
 ```
 
-Depois é só pedir um carrossel no Claude Code (ou chamar `/criador-de-carrosseis-simples`).
+Depois ponha a família Helvetica Neue e as três fontes da marca em `assets/fonts/marca/` (veja `assets/fonts/marca/LEIA.md`; elas não vão pro git). Pronto: é só pedir um carrossel no Claude Code (ou chamar `/criador-de-carrosseis-simples`).
+
+## Fontes
+
+| Chave | Fonte | Onde |
+|---|---|---|
+| `helvetica` (pesos por texto: ultraleve, fina, leve, regular, media, negrito, pesada, black, e `-italica`) | Helvetica Neue | `assets/fonts/marca/` |
+| `jimmy` | TC Jimmy Sans Pro Bold | `assets/fonts/marca/` |
+| `skribblugh` | Skribblugh | `assets/fonts/marca/` |
+| `avera` | Avera Sans TC Brush | `assets/fonts/marca/` |
+
+Uma fonte por carrossel (`"fonte"` no carrossel.json). O PSD chama cada fonte pelo nome PostScript (`assets/engine/fontes-marca.json`); o Photoshop redesenha as camadas de texto ao abrir. Atenção: Skribblugh é freeware não comercial e as da Tom Chalky têm licença pessoal; para post de venda, confirme a licença comercial.
 
 ## Dependências
 
-- Node com Playwright (o `scripts/novo-projeto.py` liga o `node_modules` de um projeto que já tenha o Playwright; ajuste `PLAYWRIGHT_DIR` se precisar) e o Chrome sem janela do Playwright.
+- Node 18+ com `npm i` na pasta da skill (ag-psd, sharp, playwright, gsap) e o Chromium do Playwright.
+- Animação: [HyperFrames](https://github.com/heygen-com/hyperframes) (`npx hyperframes`, baixado sozinho na primeira vez), Chrome e ffmpeg.
 - Python 3 com Pillow (folha de contato e teste de miniatura).
-- ffmpeg (só pro carrossel vivo).
-- Fontes: Geist, Geist Mono e DM Serif Display (todas OFL) vêm junto em `assets/fonts/`.
-- Pro carrossel vivo: Python com numpy, scipy e Pillow; opencv-python só pro `fundo-limpo.py`.
-- Higgsfield (opcional) pra gerar a imagem da capa.
+- Pro carrossel vivo em HTML: Python com numpy, scipy e Pillow; opencv-python só pro `fundo-limpo.py`.
+- Higgsfield (opcional) pra gerar e animar as cenas.
 
 ## O que não está no repositório
 
-O acervo de referência (`assets/exemplos/`, os slides do @growithalex indexados por posição e fundo) é material com direitos autorais de terceiros e não é redistribuído aqui. A skill funciona sem ele; com ele, o passo de design compara cada slide com exemplos da mesma posição. Se você tiver o acervo local, basta colocá-lo em `assets/exemplos/todos/` com um `indice.md` (veja `references/07-exemplos.md`).
+As fontes com licença pessoal (`assets/fonts/marca/*.otf`) e qualquer acervo de estudo de terceiros (`assets/exemplos/todos/`). A skill funciona sem eles: o preview cai na fonte de reserva e avisa.
 
 ## Estrutura
 
 ```
-SKILL.md                 briefing (prompt simples → inferir, perguntar só o essencial), fluxo em 9 passos, regras
-references/01..10        invariantes · padrão-base · copy · variações · capa e cenas · crítica · exemplos · carrossel vivo · referência dada · atlas de fontes
-assets/engine/           kit.js (motor: função pura de t, linho, texto pela base, fit) · anim.js (easing, molas que zeram, peso, parallax)
-                         · kit.css (tokens aprovados + anatomia + dispositivos) · dispositivos/ (mesma-capa, layout-slide) · templates de slide
-assets/templates/        MARCA.md · BRIEF.md · STORYBOARD.md · guia-de-estilo-exemplo.md · STORYBOARD-exemplo.md
-assets/fonts/            Geist · Geist Mono · DM Serif Display (OFL)
-assets/acervo/           os carrosséis aprovados do autor, indexados por posição e fundo
-assets/exemplos/aprovado o carrossel de referência (folha, cenas, testes) que define "pronto"
-scripts/                 novo-projeto.py · render.mjs (stills, cues, frames, video) · folha.py (--lado) · folha-batidas.py · musica.py · baixar-ig.py (post, carrossel ou reel do Instagram → refs/, com os cookies do Chrome logado)
-                         periciar.py (mede uma referência) · comparar-pericia.py · fontes.py (Google Fonts, Fontshare) · ocr.swift
-                         · testes-vivo.py · fundo-limpo.py · preview.py · vivo.sh · acervo.mjs
+SKILL.md                 as perguntas do carrossel, a rota rápida (PSD/MP4), o fluxo completo em HTML, regras
+references/01..11        invariantes · padrão-base · copy · variações · capa e cenas · crítica · exemplos · carrossel vivo · referência dada · atlas de fontes · marca Emaús
+assets/engine/           fontes-marca.json (chave → nome PostScript) · kit.js · anim.js · kit.css (tokens da Emaús) · dispositivos/ · templates de slide
+assets/templates/        carrossel-exemplo.json · MARCA.md (Emaús preenchido) · BRIEF.md · STORYBOARD.md · guia-de-estilo-exemplo-referencia-diferente.md · STORYBOARD-exemplo.md
+assets/fonts/            Geist · Geist Mono · DM Serif Display (OFL, reserva) · marca/ (as três da marca, só local)
+assets/acervo/           cenas e carrosséis aprovados da Emaús
+assets/exemplos/aprovado exemplos de entrega (PSD com texto, animado, carrossel de 16 cenas)
+scripts/                 psd.mjs (PSD com camadas) · animar.mjs (MP4) · carrossel-lib.mjs · novo-projeto.py · render.mjs · folha.py · preview.py
+                         baixar-ig.py · periciar.py · comparar-pericia.py · fontes.py · musica.py · vivo.sh · testes-vivo.py · fundo-limpo.py · acervo.mjs · ocr.swift
 evals/                   quatro casos de teste
 ```
+
+Base: fork de [Felpborges/criador-de-carrosseis-simples](https://github.com/Felpborges/criador-de-carrosseis-simples), adaptado para a marca Coletivo Emaús.
 
 ## Carrossel vivo
 

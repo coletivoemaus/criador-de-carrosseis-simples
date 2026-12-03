@@ -5,8 +5,8 @@
 
 ## Identidade
 - **Conta / @:** 
-- **Nome como aparece no cabeçalho:** (ex.: "FELIPE BORGES")
-- **Título profissional / recibo:** (ex.: "CRIADOR · FALA IA" · "120 MIL INSCRITOS")
+- **Nome como aparece no cabeçalho:** (ex.: "COLETIVO EMAÚS")
+- **Título profissional / recibo:** (ex.: "STREETWEAR CRISTÃO" · "FOGO E GLÓRIA")
 - **Bordão (assinatura da legenda):** (ex.: "Meu nome é X. [frase].") Se não tem, deixe vazio: não inventar no primeiro carrossel.
 - **Uma frase que descreve o que a conta faz:** 
 
@@ -15,7 +15,7 @@
 - Como fala: 
 
 ## Tipografia (uma alta, uma quieta, uma etiqueta opcional)
-- **Alta (título):** fonte, peso, caixa (ex.: "Switzer 800, minúsculas, tracking -0.045em")
+- **Alta (título):** fonte, peso, caixa (ex.: "Helvetica Neue Bold, tracking -25, entrelinha 1.02")
 - **Quieta (apoio e corpo):** 
 - **Etiqueta (mono/script):** 
 - **Arquivos das fontes (caminho):** 
@@ -45,13 +45,15 @@
 
 ---
 
-## Exemplo preenchido: a conta do autor da skill (Fala IA) · aprovado em out/2026. Troque pelos dados da sua conta
-- **@:** `@felipeborgesfalaia` (provisório, confirmar). Não entra na arte, só no rodapé em mono: `@felipeborgesfalaia` à esquerda · `criador · fala ia` à direita.
-- **Cabeçalho da capa:** `FALA IA · [recibo]` (o número real de inscritos ou de curtidas, a confirmar). Internos: mês/ano · FELIPE BORGES · CRIADOR · FALA IA.
-- **Tom:** direto/criador. Ensina a criar conteúdo com Claude Code e IA, em PT-BR.
-- **Visual: o padrão-base aprovado** (`02-padrao-base.md` §1b): Geist 800 (nomes, números, lockups) + DM Serif Display itálica (a palavra-assinatura) + Geist Mono (rodapé); papel `#EDE9E1` com linho, marinho `#181D26`, tinta `#15130F`, laranja `#F2511F`, creme `#FBF4E8`. Capa e CTA fotográficos; internos alternando papel e marinho com os escuros em posições irregulares.
-- **Elenco:** foto de referência (quatro fotos em `assets/identidade/` do projeto: frontal, perfil, três quartos, corpo). Soul ainda não treinado. Roupa escura simples, sem sorriso forçado.
-- **Set recorrente:** paisagem aberta ao entardecer, golden hour, céu escurecendo pro marinho no alto: estrada deserta, descampado, campo, rocha, píer. **CTA:** ele sentado numa cadeira na praia, de perfil, ao lado de um quiosque com luz quente acesa.
-- **Props:** as capas antigas da conta impressas (no chão, em leque, na mão).
-- A identidade AiVerso dos vídeos (papel, azul `#0075DE`, Inter) **não** entra nos carrosséis por padrão; só se o pedido disser "na identidade do canal".
-- Sobre serifa: a v1 do Orbit (serifa de revista, tomate + cobalto, foto fraca) foi rejeitada como "aislop". O que estava errado era a paleta bonitinha e a imagem fraca, não a serifa.
+## Exemplo preenchido: Coletivo Emaús · dez/2026 (é a conta desta skill; os detalhes estão em `references/11-marca-emaus.md`)
+- **@:** `@coletivo_emaus` · site `coletivoemaus.com` · voz de frente `@tomdoemaus`. O @ entra só no cabeçalho de três pontas (Helvetica 65 Medium 20 px): `Coletivo Emaús` · `@coletivo_emaus` · `2026 //`.
+- **Uma frase:** streetwear cristão; cada peça nasce de uma mensagem. Bordão: **FOGO E GLÓRIA**.
+- **Tom:** pessoal/confissão + direto. Português falado ("q", "vc"), exclamação, pergunta ao leitor, inglês de rua ("Blessed", "Pray and destrói"). Jesus como alguém que chega, espera, se apresenta.
+- **Tipografia:** família **Helvetica Neue** no editorial: 75 Bold título, 55 Roman corpo, 65 Medium etiqueta. Uma voz manuscrita por carrossel, escolhida pelo tipo de post: `jimmy` (reflexão), `skribblugh` (lançamento/palavra de ordem), `avera` (versículo/citação). Arquivos: `assets/fonts/marca/` (fora do git).
+- **Cor:** azul Emaús `#0B1F5C` (escuro) · azul ultramar `#1238A8` (cenas) · ouro `#E8B04F` (o único acento: uma expressão por slide) · creme `#F6EBD2` (texto sobre foto) · papel `#F4F3F1` · tinta `#16151A`. Lidera o azul; o ouro é a luz.
+- **Elenco:** personagem ilustrado recorrente (jovem de cabelo cacheado), gerado no Higgsfield com a mesma referência de rosto em todas as cenas. Sem rosto real do Tom nas cenas, a não ser que o pedido diga.
+- **Set:** quarto e corredor de paredes azul ultramar com sol dourado entrando por janela ou porta; rua de bairro ao entardecer; mesa com amigos. A peça da marca é o ponto mais claro do quadro.
+- **Props:** a caixa da Emaús chegando, a camiseta dobrada, a estampa nas costas.
+- **CTA:** "manda pra aquele amigo(a) que…", "marca nos comentários e ganha o cupom do @tomdoemaus", "corre no site". Slide final em azul chapado com a frase-convite e `coletivoemaus.com` em ouro.
+- **Entrega padrão:** PSD inteiro sem corte com camadas (foto, sombra, textos editáveis) e linhas-guia; ou MP4 animado (um slide ou todos), sem PSD.
+- **Proibido:** texto em degradê, brilho, três fontes manuscritas juntas, ouro em texto pequeno de corpo, pedir texto para a IA de imagem.

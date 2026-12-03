@@ -1,0 +1,12 @@
+{
+  "name": "criador-de-carrosseis-simples",
+  "private": true,
+  "type": "module",
+  "description": "Skill de carrosséis do Coletivo Emaús: PSD com camadas (foto + texto editável) e versão animada em MP4.",
+  "dependencies": {
+    "ag-psd": "^34.2.3",
+    "playwright": "^1.50.0",
+    "sharp": "^0.35.6",
+    "gsap": "^3.13.0"
+  }
+}

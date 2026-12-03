@@ -8,7 +8,7 @@ A ferramenta (`scripts/periciar.py`) recorta as maiores linhas de texto da refer
 2. **Contraste dos traços:** finos e grossos muito diferentes (Didot, Bodoni, as serifas de revista) ou traço quase uniforme (Inter, Helvetica)? Serifa de alto contraste é "display"; de baixo contraste é "de texto".
 3. **Forma do O e do G:** O perfeitamente redondo e G sem esporão → geométrica (Futura, Gotham, Circular). O levemente oval, terminais horizontais, "a" de dois andares, "G" com esporão → grotesca (Helvetica, Inter, Switzer, Geist). Terminais inclinados, "a" e "e" abertos, parece caligrafia → humanista (Frutiger, Gill).
 4. **Largura e altura de x:** apertada e alta (Druk, Bebas, Anton) ou larga e baixa? Caixa alta sempre? Isso decide entre condensada, normal e estendida.
-5. **Peso e tracking:** muito pesada (800/900) com entreletra negativa (o padrão do Alex), ou leve (300) com entreletra aberta? O periciar dá o tamanho; o peso e o tracking são do olho (compare com o recorte depois de renderizar).
+5. **Peso e tracking:** muito pesada (800/900) com entreletra negativa (o padrão da gramática-base), ou leve (300) com entreletra aberta? O periciar dá o tamanho; o peso e o tracking são do olho (compare com o recorte depois de renderizar).
 
 Escreva no guia: "Título: grotesca neutra, peso ~800, tracking −0,04em, caixa baixa; parece Söhne → Geist 800" e cole o recorte ao lado.
 
@@ -50,7 +50,7 @@ Escreva no guia: "Título: grotesca neutra, peso ~800, tracking −0,04em, caixa
 | Compressa de pôster | Six Caps `G` · Big Shoulders Display `G` | ainda mais estreita |
 | Display geométrica pesada | Clash Display `F` · Unbounded `G` · Syne `G` | larga, estranha de propósito |
 
-### Serifas de display (as "de revista", o itálico de assinatura do Alex)
+### Serifas de display (as "de revista", o itálico de assinatura da gramática-base)
 | Se parece com | Use | Como reconhecer |
 |---|---|---|
 | Canela, Ogg, PP Editorial New | Instrument Serif `G` · **DM Serif Display** `S` | alto contraste, elegante, itálico caligráfico |

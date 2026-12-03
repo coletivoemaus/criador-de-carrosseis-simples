@@ -17,7 +17,7 @@ ims = [Image.open(f).convert('RGB') for f in files]
 
 # ---- folha de contato: todos os slides, 5 por linha
 cols, sc, gap, lab = 5, 0.3, 14, 40
-w, h = int(1080 * sc), int(1350 * sc)
+w, h = int(1080 * sc), int(1440 * sc)
 rows = (len(ims) + cols - 1) // cols
 sheet = Image.new('RGB', (cols * (w + gap) + gap, rows * (h + lab + gap) + gap), (24, 22, 20))
 d = ImageDraw.Draw(sheet)
@@ -28,7 +28,7 @@ for k, im in enumerate(ims):
 sheet.save(os.path.join(D, 'folha.png'))
 
 # ---- teste de miniatura: (a) feed a 390 px, 3 slides lado a lado; (b) grade de perfil 1:1 a 128 px
-fw, fh = 390, int(390 * 1350 / 1080)
+fw, fh = 390, int(390 * 1440 / 1080)
 mini = Image.new('RGB', (1700, 1160), (18, 18, 18))
 d = ImageDraw.Draw(mini)
 d.text((24, 16), 'FEED · 390 px (como no celular) · capa, slide 2 e virada', fill=(235, 230, 220), font=F(24))

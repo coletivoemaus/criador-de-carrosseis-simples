@@ -1,0 +1,127 @@
+{
+ "fonte": "skribblugh",
+ "destaque": "auto",
+ "destaque_estilo": "negrito",
+ "logo": {
+  "usar": false
+ },
+ "saida": "resultados/pray.psd",
+ "saida_animado": "resultados/pray-animado",
+ "slides": [
+  {
+   "foto": "assets/geradas/01.png",
+   "sombra": {
+    "de": 0.7,
+    "opacidade": 0.85
+   },
+   "textos": [
+    {
+     "nome": "Título",
+     "texto": "E QUANTAS VEZES\nVOCÊ PENSOU EM\nDESISTIR PORQUE\nNADA ACONTECIA?",
+     "faixa": true,
+     "tamanho": 70,
+     "x": 140,
+     "y": 250,
+     "largura": 800,
+     "alinhamento": "centro",
+     "entrelinha": 1.25,
+     "separar": "linhas",
+     "ajustes": {
+      "1": {
+       "rotacao": -3,
+       "dx": -20
+      },
+      "2": {
+       "rotacao": 1.5,
+       "dx": 10
+      },
+      "3": {
+       "rotacao": -1,
+       "dx": -6
+      },
+      "4": {
+       "rotacao": 2.5,
+       "dx": 24,
+       "dy": 6
+      }
+     }
+    },
+    {
+     "nome": "Corpo",
+     "apoio": true,
+     "texto": "Talvez você esteja medindo suas orações\napenas pelo que [[consegue enxergar.]]",
+     "tamanho": 32,
+     "x": 90,
+     "y": 1300,
+     "largura": 900,
+     "alinhamento": "centro",
+     "entrelinha": 1.2
+    }
+   ]
+  },
+  {
+   "foto": "assets/geradas/02.png",
+   "textos": [
+    {
+     "nome": "Título A",
+     "texto": "TEM BATALHA\nQUE NÃO SE [[VENCE]]",
+     "faixa": true,
+     "tamanho": 64,
+     "x": 110,
+     "y": 150,
+     "largura": 700,
+     "entrelinha": 1.25,
+     "separar": "palavras",
+     "ajustes": {
+      "VENCE": {
+       "tamanho": 110,
+       "rotacao": -6,
+       "dy": -18
+      }
+     }
+    },
+    {
+     "nome": "Título B",
+     "texto": "NA FORÇA\nDO BRAÇO.",
+     "faixa": true,
+     "tamanho": 64,
+     "x": 640,
+     "y": 860,
+     "largura": 400,
+     "entrelinha": 1.25
+    }
+   ]
+  },
+  {
+   "foto": "assets/geradas/03.png",
+   "sombra": {
+    "de": 0.6,
+    "opacidade": 0.9
+   },
+   "textos": [
+    {
+     "nome": "Título",
+     "texto": "NEM TUDO SE RESOLVE COM MAIS.",
+     "faixa": true,
+     "tamanho": 58,
+     "x": 60,
+     "y": 1150,
+     "largura": 960,
+     "alinhamento": "centro",
+     "entrelinha": 1.25
+    },
+    {
+     "nome": "Corpo",
+     "apoio": true,
+     "texto": "Trabalhando mais, estudando mais, tentando mais, insistindo mais. Existem batalhas que exigem algo [[além da nossa própria força.]]",
+     "tamanho": 32,
+     "x": 80,
+     "y": 1240,
+     "largura": 920,
+     "alinhamento": "centro",
+     "entrelinha": 1.2
+    }
+   ]
+  }
+ ]
+}

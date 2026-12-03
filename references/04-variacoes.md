@@ -40,7 +40,7 @@ Nesta versão não há modo a escolher. Sem referência: mesma estrutura do padr
 
 ## Como derivar uma fórmula nova (o método)
 1. Escreva o mecanismo da posição em uma frase ("a capa cria um querer por algo que já existe e tem dono").
-2. Liste três figuras que cumpram o mecanismo sem a frase do Alex (recibo, mapa, redefinição).
+2. Liste três figuras que cumpram o mecanismo sem a frase original (recibo, mapa, redefinição).
 3. Escolha a que casa com o tom e a marca; escreva três versões; escolha a mais curta que ainda passa o teste da posição.
 4. Registre no BRIEF: "Capa: variação [recibo] porque [motivo]".
 

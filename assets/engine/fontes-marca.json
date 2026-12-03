@@ -1,0 +1,212 @@
+{
+ "_leia": "Fontes da marca Coletivo Emaús. UMA fonte por carrossel (carrossel.json → \"fonte\": helvetica | jimmy | skribblugh | avera). Na Helvetica, cada texto escolhe o \"peso\" (ultraleve, fina, leve, regular, media, negrito, pesada, black, e -italica). 'ps' é o nome PostScript que vai na camada de texto do PSD. 'arquivo' fica em assets/fonts/marca/ (fora do git). 'reserva' só entra se nada disso existir.",
+ "helvetica-ultraleve": {
+  "ps": "HelveticaNeue-UltraLight",
+  "locais": [
+   "HelveticaNeue-UltraLight",
+   "Helvetica Neue UltraLight"
+  ],
+  "arquivo": "HelveticaNeueUltraLight.otf",
+  "peso": 100,
+  "estilo": "normal",
+  "reserva": "'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', sans-serif"
+ },
+ "helvetica-ultraleve-italica": {
+  "ps": "HelveticaNeue-UltraLightItalic",
+  "locais": [
+   "HelveticaNeue-UltraLightItalic",
+   "Helvetica Neue UltraLight Italic"
+  ],
+  "arquivo": "HelveticaNeueUltraLightItalic.otf",
+  "peso": 100,
+  "estilo": "italic",
+  "reserva": "'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', sans-serif"
+ },
+ "helvetica-fina": {
+  "ps": "HelveticaNeue-Thin",
+  "locais": [
+   "HelveticaNeue-Thin",
+   "Helvetica Neue Thin"
+  ],
+  "arquivo": "HelveticaNeueThin.otf",
+  "peso": 200,
+  "estilo": "normal",
+  "reserva": "'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', sans-serif"
+ },
+ "helvetica-fina-italica": {
+  "ps": "HelveticaNeue-ThinItalic",
+  "locais": [
+   "HelveticaNeue-ThinItalic",
+   "Helvetica Neue Thin Italic"
+  ],
+  "arquivo": "HelveticaNeueThinItalic.otf",
+  "peso": 200,
+  "estilo": "italic",
+  "reserva": "'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', sans-serif"
+ },
+ "helvetica-leve": {
+  "ps": "HelveticaNeue-Light",
+  "locais": [
+   "HelveticaNeue-Light",
+   "Helvetica Neue Light"
+  ],
+  "arquivo": "HelveticaNeueLight.otf",
+  "peso": 300,
+  "estilo": "normal",
+  "reserva": "'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', sans-serif"
+ },
+ "helvetica-leve-italica": {
+  "ps": "HelveticaNeue-LightItalic",
+  "locais": [
+   "HelveticaNeue-LightItalic",
+   "Helvetica Neue Light Italic"
+  ],
+  "arquivo": "HelveticaNeueLightItalic.otf",
+  "peso": 300,
+  "estilo": "italic",
+  "reserva": "'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', sans-serif"
+ },
+ "helvetica": {
+  "ps": "HelveticaNeue-Roman",
+  "locais": [
+   "HelveticaNeue-Roman",
+   "Helvetica Neue Roman"
+  ],
+  "arquivo": "HelveticaNeueRoman.otf",
+  "peso": 400,
+  "estilo": "normal",
+  "reserva": "'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', sans-serif"
+ },
+ "helvetica-italica": {
+  "ps": "HelveticaNeue-Italic",
+  "locais": [
+   "HelveticaNeue-Italic",
+   "Helvetica Neue Roman Italic"
+  ],
+  "arquivo": "HelveticaNeueItalic.ttf",
+  "peso": 400,
+  "estilo": "italic",
+  "reserva": "'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', sans-serif"
+ },
+ "helvetica-media": {
+  "ps": "HelveticaNeue-Medium",
+  "locais": [
+   "HelveticaNeue-Medium",
+   "Helvetica Neue Medium"
+  ],
+  "arquivo": "HelveticaNeueMedium.otf",
+  "peso": 500,
+  "estilo": "normal",
+  "reserva": "'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', sans-serif"
+ },
+ "helvetica-media-italica": {
+  "ps": "HelveticaNeue-MediumItalic",
+  "locais": [
+   "HelveticaNeue-MediumItalic",
+   "Helvetica Neue Medium Italic"
+  ],
+  "arquivo": "HelveticaNeueMediumItalic.otf",
+  "peso": 500,
+  "estilo": "italic",
+  "reserva": "'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', sans-serif"
+ },
+ "helvetica-negrito": {
+  "ps": "HelveticaNeue-Bold",
+  "locais": [
+   "HelveticaNeue-Bold",
+   "Helvetica Neue Bold"
+  ],
+  "arquivo": "HelveticaNeueBold.otf",
+  "peso": 700,
+  "estilo": "normal",
+  "reserva": "'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', sans-serif"
+ },
+ "helvetica-negrito-italica": {
+  "ps": "HelveticaNeue-BoldItalic",
+  "locais": [
+   "HelveticaNeue-BoldItalic",
+   "Helvetica Neue Bold Italic"
+  ],
+  "arquivo": "HelveticaNeueBoldItalic.otf",
+  "peso": 700,
+  "estilo": "italic",
+  "reserva": "'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', sans-serif"
+ },
+ "helvetica-pesada": {
+  "ps": "HelveticaNeue-Heavy",
+  "locais": [
+   "HelveticaNeue-Heavy",
+   "Helvetica Neue Heavy"
+  ],
+  "arquivo": "HelveticaNeueHeavy.otf",
+  "peso": 800,
+  "estilo": "normal",
+  "reserva": "'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', sans-serif"
+ },
+ "helvetica-pesada-italica": {
+  "ps": "HelveticaNeue-HeavyItalic",
+  "locais": [
+   "HelveticaNeue-HeavyItalic",
+   "Helvetica Neue Heavy Italic"
+  ],
+  "arquivo": "HelveticaNeueHeavyItalic.otf",
+  "peso": 800,
+  "estilo": "italic",
+  "reserva": "'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', sans-serif"
+ },
+ "helvetica-black": {
+  "ps": "HelveticaNeue-Black",
+  "locais": [
+   "HelveticaNeue-Black",
+   "Helvetica Neue Black"
+  ],
+  "arquivo": "HelveticaNeueBlack.otf",
+  "peso": 900,
+  "estilo": "normal",
+  "reserva": "'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', sans-serif"
+ },
+ "helvetica-black-italica": {
+  "ps": "HelveticaNeue-BlackItalic",
+  "locais": [
+   "HelveticaNeue-BlackItalic",
+   "Helvetica Neue Black Italic"
+  ],
+  "arquivo": "HelveticaNeueBlackItalic.otf",
+  "peso": 900,
+  "estilo": "italic",
+  "reserva": "'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', sans-serif"
+ },
+ "jimmy": {
+  "ps": "TCJimmySansPro-Bold",
+  "locais": [
+   "TCJimmySansPro-Bold",
+   "TC Jimmy Sans Pro Bold"
+  ],
+  "arquivo": "TcjimmysansproBold-YqPeq.otf",
+  "peso": 400,
+  "estilo": "normal",
+  "reserva": "'Helvetica Neue', Arial, sans-serif"
+ },
+ "skribblugh": {
+  "ps": "Skribblugh-Regular",
+  "locais": [
+   "Skribblugh-Regular",
+   "Skribblugh Regular"
+  ],
+  "arquivo": "SkribblughRegular-XGW02.otf",
+  "peso": 400,
+  "estilo": "normal",
+  "reserva": "'Helvetica Neue', Arial, sans-serif"
+ },
+ "avera": {
+  "ps": "AveraSansTC-Brush",
+  "locais": [
+   "AveraSansTC-Brush",
+   "Avera Sans TC Brush"
+  ],
+  "arquivo": "AverasanstcBrush-MA3vp.otf",
+  "peso": 400,
+  "estilo": "normal",
+  "reserva": "'Helvetica Neue', Arial, sans-serif"
+ }
+}

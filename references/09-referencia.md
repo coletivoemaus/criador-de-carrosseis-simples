@@ -44,14 +44,14 @@ O que ela mede: paleta por slide e consolidada (hex, cobertura, papel de cada co
 
 O que ela não mede e é olho: **qual é a fonte** (recortes + `10-atlas-de-fontes.md`), **como a imagem foi feita** (foto, 3D, ilustração, colagem, captura de tela), **o dispositivo** de cada slide e **a ideia** que organiza o carrossel. Abra a folha e os recortes de verdade antes de escrever o guia. Se uma máscara ficou errada (a ferramenta chamou de foto um bloco chapado, ou perdeu um texto), diga no guia e corrija o número no olho.
 
-## 3. Desmontar → `docs/guia-de-estilo.md` (modelo real: `assets/templates/guia-de-estilo-exemplo.md`)
+## 3. Desmontar → `docs/guia-de-estilo.md` (modelo real: `assets/templates/guia-de-estilo-exemplo-referencia-diferente.md`; o guia da própria marca está em `references/11-marca-emaus.md`)
 
 Doze dimensões, nesta ordem. Cada uma com o número da perícia, o que o olho viu, e **como vai ser reproduzida no motor**. Adjetivo não serve ("premium", "clean"); número e mecanismo servem.
 
 | # | Dimensão | O que medir / olhar | Onde está | O que escrever no guia | Como reproduzir |
 |---|---|---|---|---|---|
 | 1 | **A ideia** | o que o carrossel faz em uma frase e por que a estrutura funciona; qual é o dispositivo que repete | olho (a folha) | uma frase + o mapa de slides | estrutura em seis posições (01) com o dispositivo dela |
-| 2 | **Formato** | proporção, nº de slides, se é estático ou vídeo | `meta` | 4:5 ou 1:1; quantos slides; estático/vivo | o nosso é sempre 1080×1350; se a referência é 1:1, a grade dela se estende em altura, não se estica |
+| 2 | **Formato** | proporção, nº de slides, se é estático ou vídeo | `meta` | 4:5, 3:4 ou 1:1; quantos slides; estático/vivo | o nosso é sempre 1080×1440 (3:4); se a referência é 1:1, a grade dela se estende em altura, não se estica |
 | 3 | **Paleta** | hex do fundo claro, fundo escuro, tinta, destaque, neutros; quantas cores por slide; onde o destaque aparece (forma ou palavra) e em que tamanho | `paleta consolidada`, coluna `destaque` por slide | tabela hex → papel → regra de uso; contraste fundo/tinta | `src/kit/marca.css`: `--papel --marinho --tinta --laranja --creme` recebem os hex dela (os nomes dos tokens não mudam, só os valores) |
 | 4 | **Tipografia** | famílias (recortes + atlas), escala em px por nível, razão maior/menor, pesos, tracking, caixa, alinhamento, entrelinha, qual palavra leva a serifa/itálico (a assinatura) | `escala tipográfica`, `grade`, recortes `tipo-*` | tabela nível → px → peso → caixa → uso; as famílias escolhidas com a equivalente livre e o porquê | `scripts/fontes.py` baixa; `marca.css`: `--alta --quieta --mono --tracking-alta`; `.serifa{font-style}` se a assinatura é reta; os px da escala viram os `fs` de `K.place` |
 | 5 | **Grade e espaçamento** | margem esquerda/direita, onde começa o primeiro texto e termina o último, colunas, respiro entre blocos, alinhamento dominante, o que alinha com o quê | `grade`, bandas vazias, sobreposições | diagrama ASCII com px, como em §4 do exemplo | `--margem` e as coordenadas de `K.place`; `.frases`, `.cartao`, `.barra` reposicionados por CSS no slide ou num dispositivo novo |
@@ -78,7 +78,7 @@ Feche o guia com **"Mecanismos verificáveis"**: de 5 a 7 afirmações que qualq
 
 - O passo 0 do fluxo (SKILL.md) é este arquivo inteiro: guardar, medir, guia, ligar. Só depois vem a estratégia.
 - O BRIEF ganha a seção **1b. Referência**: caminho do guia e a tabela "o que | da referência | do MARCA | do padrão-base". Cada item do padrão-base que ficou (ex.: a virada em frase só, que a referência não tem) é uma variação com motivo.
-- No passo 5 (design), os exemplos a abrir antes de cada slide são os **quadros dela** (`refs/frames/ref-x-NN.png`), não o acervo do Alex. O acervo entra só pra resolver o que a referência não mostra.
+- No passo 5 (design), os exemplos a abrir antes de cada slide são os **quadros dela** (`refs/frames/ref-x-NN.png`), não o acervo da marca. O acervo entra só pra resolver o que a referência não mostra.
 - No passo 6 (crítica), a rubrica ganha a linha "semelhança com a referência" (06) e o teste numérico abaixo.
 
 ## 6. Testes de aceite (número e olho)

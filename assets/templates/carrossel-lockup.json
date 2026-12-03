@@ -1,0 +1,67 @@
+{
+ "fonte": "skribblugh",
+ "destaque": "auto",
+ "logo": {
+  "usar": false
+ },
+ "saida": "resultados/carrossel.psd",
+ "saida_animado": "resultados/animado",
+ "slides": [
+  {
+   "foto": "assets/geradas/02.png",
+   "textos": [
+    {
+     "nome": "Título",
+     "texto": "A RAIVA PROMETE FORÇA,\nMAS NOS ==[[APRISIONA]]==\n{2.4|VIOLÊNCIA.}",
+     "lugar": "auto",
+     "largura": 520,
+     "tamanho": 40,
+     "entrelinha": 1.05
+    },
+    {
+     "nome": "Aparte",
+     "texto": "O QUE É QUE SE PERDE,\nMAS SE __GANHA?__",
+     "lugar": "base",
+     "largura": 360,
+     "tamanho": 30
+    }
+   ]
+  },
+  {
+   "foto": "assets/geradas/01.png",
+   "textos": [
+    {
+     "nome": "Lockup",
+     "texto": "TENTAMOS PREENCHER\nCOM [[{1.6|EXCESSOS}]]\nAQUILO QUE\n{2.8|VAZIO}",
+     "lugar": "auto",
+     "largura": 460,
+     "tamanho": 40,
+     "entrelinha": 1.02
+    }
+   ]
+  },
+  {
+   "foto": "assets/geradas/03.png",
+   "textos": [
+    {
+     "nome": "Título A",
+     "texto": "TEM BATALHA\nQUE NÃO SE VENCE",
+     "faixa": true,
+     "lugar": "topo",
+     "largura": 560,
+     "tamanho": 56,
+     "entrelinha": 1.2
+    },
+    {
+     "nome": "Título B",
+     "texto": "NA FORÇA\nDO BRAÇO.",
+     "faixa": true,
+     "lugar": "base",
+     "largura": 400,
+     "tamanho": 56,
+     "entrelinha": 1.2
+    }
+   ]
+  }
+ ]
+}

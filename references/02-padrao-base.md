@@ -1,4 +1,6 @@
-# Camada 2 · Padrão-base (o default do Alex, visual e estrutural)
+# Camada 2 · Padrão-base (a gramática visual e estrutural de partida)
+
+> Na conta Coletivo Emaús, fontes, cores, cabeçalho e imagem vêm de `references/11-marca-emaus.md` e do `MARCA.md`; deste arquivo valem a estrutura, os dispositivos, os arquétipos e as regras premium. Onde aqui diz "laranja", leia o acento da marca (ouro `#E8B04F`).
 
 Use como ponto de partida quando o pedido e o `MARCA.md` não disserem outra coisa. Cada item tem o mecanismo (por que funciona); a forma é trocável, o mecanismo não.
 
@@ -23,15 +25,15 @@ Valores aprovados no projeto "a mesma capa, oito layouts" (out/2026), já no `as
 | creme | `#FBF4E8` | texto sobre foto e sobre marinho |
 | foto | sangrando nos quatro lados, golden hour, céu escuro no alto com espaço pro texto | capa e CTA (e os cartões de prova) |
 
-A capa e o CTA são fotográficos; os internos alternam papel e marinho. Por slide: uma cor principal + o laranja. Os três exemplos mais próximos: `assets/exemplos/aprovado/layouts-de-capa-estatico.jpg` (o carrossel inteiro aprovado), `capa-26-s01` e `regra-20-s03` do Alex.
+A capa e o CTA são fotográficos; os internos alternam papel e marinho. Por slide: uma cor principal + o laranja. Exemplos da marca: `assets/exemplos/aprovado/emaus-psd-com-texto.jpg` e `assets/acervo/emaus/`.
 
-## 1c. A grade do slide editorial (círculo · nome · cartão · frases · barra), em px no quadro 1080×1350
+## 1c. A grade do slide editorial (círculo · nome · cartão · frases · barra), em px no quadro 1080×1440
 Já implementada em `assets/engine/dispositivos/layout-slide.js` e no `kit.css`:
 - Círculo laranja Ø172 em x=72, y=140, número Geist 800 88 px em tinta. Nome do layout a partir de x=268, linha de base y=236, até 116 px (encolhe até caber em 738 px, nunca quebra). Subtítulo Geist 500 38 px, base y=296.
 - Cartão da prova: x=72, y=352, 560×700, sem borda, sem sombra, cantos retos. Coluna da direita a partir de x=676, 332 px de largura, centrada na altura do cartão; três frases Geist 500 31 px separadas por dois fios de 3 px e 250 px.
 - Barra de veredito em x=72, y=1096, a largura abraça a frase (Geist 700 36 px), 25 px de respiro, até duas linhas.
-- Rodapé em Geist Mono 20 px: `@handle` em x=72 e `criador · [conta]` em x=676, base y=1278 (longe do ícone de som).
-- Zonas proibidas: contador do Instagram (x > 880, y < 150) e ícone de som (x > 940, y > 1210). Margem de 72 px.
+- Rodapé em Geist Mono 20 px: `@handle` em x=72 e `criador · [conta]` em x=676, base y=1368 (longe do ícone de som).
+- Zonas proibidas: contador do Instagram (x > 880, y < 150) e ícone de som (x > 940, y > 1300). Margem de 72 px.
 - Ordem de leitura (que vira a ordem do movimento no vivo): número → nome → subtítulo → cartão → frases de cima pra baixo → barra.
 
 ## 2. Tipografia (uma alta, uma quieta, uma etiqueta)
