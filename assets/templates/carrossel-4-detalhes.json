@@ -11,9 +11,9 @@
     {
      "nome": "AGARRAMOS",
      "texto": "AGARRAMOS",
-     "tamanho": 104,
-     "x": 485,
-     "y": 55,
+     "tamanho": 118,
+     "x": 500,
+     "y": 50,
      "largura": 560,
      "alinhamento": "direita",
      "entrelinha": 1.0
@@ -21,29 +21,31 @@
     {
      "nome": "COM FORÇA",
      "texto": "COM FORÇA",
-     "tamanho": 64,
-     "x": 545,
-     "y": 172,
+     "tamanho": 68,
+     "x": 560,
+     "y": 166,
      "largura": 500,
      "alinhamento": "direita",
      "faixa": true,
-     "cor": "#FFFFFF"
+     "cor": "#FFFFFF",
+     "entrelinha": 1.0
     },
     {
      "nome": "AQUILO QUE",
      "texto": "AQUILO QUE",
-     "tamanho": 64,
-     "x": 545,
-     "y": 250,
+     "tamanho": 70,
+     "x": 560,
+     "y": 228,
      "largura": 500,
-     "alinhamento": "direita"
+     "alinhamento": "direita",
+     "entrelinha": 1.0
     },
     {
      "nome": "PROMETE",
      "texto": "PROMETE",
-     "tamanho": 112,
-     "x": 545,
-     "y": 312,
+     "tamanho": 120,
+     "x": 560,
+     "y": 284,
      "largura": 500,
      "alinhamento": "direita",
      "entrelinha": 1.0
@@ -51,30 +53,31 @@
     {
      "nome": "PAZ",
      "texto": "PAZ",
-     "tamanho": 420,
-     "x": 525,
-     "y": 375,
+     "tamanho": 430,
+     "x": 540,
+     "y": 352,
      "largura": 520,
      "alinhamento": "direita",
-     "entrelinha": 0.95
+     "entrelinha": 1.0
     },
     {
      "nome": "MAS SÓ NOS",
      "texto": "MAS SÓ NOS",
-     "tamanho": 60,
-     "x": 585,
-     "y": 742,
+     "tamanho": 64,
+     "x": 600,
+     "y": 708,
      "largura": 460,
      "alinhamento": "direita",
      "faixa": true,
-     "cor": "#FFFFFF"
+     "cor": "#FFFFFF",
+     "entrelinha": 1.0
     },
     {
      "nome": "PRENDE",
      "texto": "PRENDE",
-     "tamanho": 220,
-     "x": 485,
-     "y": 790,
+     "tamanho": 226,
+     "x": 500,
+     "y": 742,
      "largura": 560,
      "alinhamento": "direita",
      "entrelinha": 1.0
@@ -82,9 +85,9 @@
     {
      "nome": "MAIS",
      "texto": "MAIS.",
-     "tamanho": 200,
-     "x": 625,
-     "y": 1015,
+     "tamanho": 210,
+     "x": 640,
+     "y": 935,
      "largura": 420,
      "alinhamento": "direita",
      "entrelinha": 1.0
@@ -211,68 +214,74 @@
     {
      "nome": "Topo 1",
      "texto": "UM CAJADO,",
-     "tamanho": 64,
-     "x": 64,
-     "y": 70,
+     "tamanho": 70,
+     "x": 40,
+     "y": 60,
      "largura": 640,
      "alinhamento": "esquerda",
      "faixa": "#141110",
-     "cor": "#FFFFFF"
+     "cor": "#FFFFFF",
+     "entrelinha": 1.0
     },
     {
      "nome": "Topo 2",
      "texto": "UM ODRE DE COURO,",
-     "tamanho": 64,
-     "x": 64,
-     "y": 152,
+     "tamanho": 70,
+     "x": 40,
+     "y": 134,
      "largura": 640,
      "alinhamento": "esquerda",
      "faixa": "#141110",
-     "cor": "#FFFFFF"
+     "cor": "#FFFFFF",
+     "entrelinha": 1.0
     },
     {
      "nome": "Topo 3",
      "texto": "UMA LAMPARINA.",
-     "tamanho": 64,
-     "x": 64,
-     "y": 234,
+     "tamanho": 70,
+     "x": 40,
+     "y": 208,
      "largura": 640,
      "alinhamento": "esquerda",
      "faixa": "#141110",
-     "cor": "#FFFFFF"
+     "cor": "#FFFFFF",
+     "entrelinha": 1.0
     },
     {
      "nome": "Base 1",
      "texto": "NADA MAIS ERA PRECISO",
-     "tamanho": 60,
-     "x": 400,
-     "y": 1070,
+     "tamanho": 64,
+     "x": 430,
+     "y": 1100,
      "largura": 630,
      "alinhamento": "direita",
      "faixa": true,
-     "cor": "#FFFFFF"
+     "cor": "#FFFFFF",
+     "entrelinha": 1.0
     },
     {
      "nome": "Base 2",
      "texto": "PARA PREPARAR",
-     "tamanho": 60,
-     "x": 400,
-     "y": 1146,
+     "tamanho": 64,
+     "x": 430,
+     "y": 1170,
      "largura": 630,
      "alinhamento": "direita",
      "faixa": true,
-     "cor": "#FFFFFF"
+     "cor": "#FFFFFF",
+     "entrelinha": 1.0
     },
     {
      "nome": "Base 3",
      "texto": "O CAMINHO DO MESSIAS.",
-     "tamanho": 60,
-     "x": 400,
-     "y": 1222,
+     "tamanho": 64,
+     "x": 430,
+     "y": 1240,
      "largura": 630,
      "alinhamento": "direita",
      "faixa": true,
-     "cor": "#FFFFFF"
+     "cor": "#FFFFFF",
+     "entrelinha": 1.0
     }
    ]
   }

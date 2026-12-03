@@ -16,7 +16,7 @@
      "lugar": "auto",
      "largura": 520,
      "tamanho": 40,
-     "entrelinha": 1.05
+     "entrelinha": 0.98
     },
     {
      "nome": "Aparte",
@@ -36,7 +36,7 @@
      "lugar": "auto",
      "largura": 460,
      "tamanho": 40,
-     "entrelinha": 1.02
+     "entrelinha": 0.95
     }
    ]
   },
@@ -50,7 +50,7 @@
      "lugar": "topo",
      "largura": 560,
      "tamanho": 56,
-     "entrelinha": 1.2
+     "entrelinha": 0.98
     },
     {
      "nome": "Título B",
@@ -59,7 +59,7 @@
      "lugar": "base",
      "largura": 400,
      "tamanho": 56,
-     "entrelinha": 1.2
+     "entrelinha": 0.98
     }
    ]
   }
