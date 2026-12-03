@@ -7,10 +7,10 @@
 // Formato do carrossel.json: assets/templates/carrossel-exemplo.json (o mesmo arquivo serve ao animar.mjs).
 // [[palavra]] = trecho na cor de destaque. \n = quebra de linha. tracking em milésimos de em (igual ao Photoshop).
 // Sem "textos" no slide = só a foto (o PSD clássico, sem texto).
-// O preview usa as fontes instaladas na máquina (Adobe Fonts ativas) ou os .otf de assets/fonts/marca/;
+// O preview usa as fontes instaladas na máquina ou os arquivos de assets/fonts/marca/;
 // sem elas usa a reserva e avisa. O Photoshop redesenha as camadas de texto ao abrir com a fonte de verdade.
 import fs from 'node:fs'; import path from 'node:path';
-import { SW, SH, pega, lerSpec, carregaFontes, hex, trechos, estiloTexto, htmlTexto, abrePagina, fonteCarregou, DESTAQUE } from './carrossel-lib.mjs';
+import { SW, SH, pega, lerSpec, carregaFontes, hex, trechos, estiloTexto, htmlTexto, abrePagina, fonteCarregou, DESTAQUE, normaliza, corDestaque, baseSlide, logoNoSlide, escolheLogo, LOGOS } from './carrossel-lib.mjs';
 
 const { writePsdBuffer } = pega('ag-psd'); const sharp = pega('sharp'); const { chromium } = pega('playwright');
 const [arqSpec, arqSaida] = process.argv.slice(2);
@@ -53,40 +53,24 @@ function camadaTexto(tx, ras, left) {
   };
 }
 
-function svgSombra(sb, altura) {
-  const c = sb.cor || '#0B0B12';
-  return Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${SW}" height="${altura}"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c}" stop-opacity="0"/><stop offset="1" stop-color="${c}" stop-opacity="${sb.opacidade ?? 0.85}"/></linearGradient></defs><rect width="100%" height="100%" fill="url(#g)"/></svg>`);
-}
-
+const destaque = await corDestaque(spec, rel, sharp);
+console.error(`fonte do carrossel: ${spec.fonte || 'helvetica'} · destaque: ${destaque}`);
 const filhos = [], compostos = [];
 for (let i = 0; i < N; i++) {
   const s = spec.slides[i]; const left = i * SW; const pasta = { name: `Slide ${String(i + 1).padStart(2, '0')}`, opened: true, children: [] };
-  const comp = [];
-  if (s.fundo) { // cor chapada (slide só texto)
-    const png = await sharp({ create: { width: SW, height: SH, channels: 4, background: { ...hex(s.fundo), alpha: 1 } } }).png().toBuffer();
-    pasta.children.push({ name: 'Fundo', left, top: 0, imageData: await raw(sharp(png)) }); comp.push({ input: png, left: 0, top: 0 });
-  }
-  if (s.foto) {
-    const meta = await sharp(rel(s.foto)).rotate().metadata();
-    const [mw, mh] = (meta.orientation || 1) >= 5 ? [meta.height, meta.width] : [meta.width, meta.height];
-    const k = (s.ajuste || 'largura') === 'cobrir' ? Math.max(SW / mw, SH / mh) : SW / mw;
-    const lw = Math.round(mw * k), lh = Math.round(mh * k);
-    const buf = await sharp(rel(s.foto)).rotate().resize(lw, lh, { kernel: 'lanczos3' }).ensureAlpha().png().toBuffer();
-    const top = Math.round((SH - lh) / 2) + (s.desloca_y || 0), dx = Math.round((SW - lw) / 2);
-    pasta.children.push({ name: 'Foto', left: left + dx, top, imageData: await raw(sharp(buf)) }); // o excesso fica fora do canvas pra reenquadrar
-    const vx = Math.max(0, -dx), vy = Math.max(0, -top), vw = Math.min(lw - vx, SW - Math.max(0, dx)), vh = Math.min(lh - vy, SH - Math.max(0, top));
-    comp.push({ input: await sharp(buf).extract({ left: vx, top: vy, width: vw, height: vh }).png().toBuffer(), left: Math.max(0, dx), top: Math.max(0, top) });
-    console.error(`slide ${i + 1}: ${path.basename(s.foto)} ${mw}x${mh} → ${lw}x${lh}`);
-  }
-  if (s.sombra) {
-    const y0 = Math.round(SH * (s.sombra.de ?? 0.5)), y1 = Math.round(SH * (s.sombra.ate ?? 1));
-    const png = await sharp(svgSombra(s.sombra, y1 - y0)).png().toBuffer();
-    pasta.children.push({ name: 'Sombra', left, top: y0, imageData: await raw(sharp(png)) }); comp.push({ input: png, left: 0, top: y0 });
-  }
-  for (const tx of s.textos || []) {
+  const base = await baseSlide(s, rel, sharp); const comp = [{ input: base.png, left: 0, top: 0 }];
+  for (const p of base.pecas) pasta.children.push({ name: p.nome, left: left + p.x, top: p.y, imageData: await raw(sharp(p.png)) });
+  if (s.foto) console.error(`slide ${i + 1}: ${path.basename(s.foto)}`);
+  for (const t0 of s.textos || []) {
+    const tx = normaliza(spec, t0, FONTES, destaque);
     const ras = await rasterTexto(tx);
     const L = camadaTexto(tx, ras, left); L.imageData = await raw(sharp(ras.png)); pasta.children.push(L);
     comp.push({ input: ras.png, left: ras.x, top: ras.y });
+  }
+  const lg = logoNoSlide(spec, i + 1);
+  if (lg) {
+    const v = await escolheLogo(base.png, lg, sharp); const png = await sharp(LOGOS[v]).resize(lg.t, lg.t).png().toBuffer();
+    pasta.children.push({ name: `Logo (${v})`, left: left + lg.x, top: lg.y, imageData: await raw(sharp(png)) }); comp.push({ input: png, left: lg.x, top: lg.y });
   }
   const png = await sharp({ create: { width: SW, height: SH, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 1 } } }).composite(comp).png().toBuffer();
   compostos.push({ input: png, left, top: 0 }); filhos.push(pasta);
@@ -108,4 +92,4 @@ await sharp(composto).resize(Math.round(W / 4), Math.round(H / 4)).jpeg({ qualit
 console.log('ok', saida, `${W}x${H}`, `${N} slides`, `${filhos.reduce((a, p) => a + p.children.length, 0)} camadas`);
 console.log('preview', prev);
 if (W > 30000) console.log('aviso: passou de 30000 px de largura (mais de 27 slides): o Photoshop exige PSB; salvo no formato grande');
-if (faltando.size) console.log('aviso: o preview usou a fonte de reserva em', [...faltando].join(', '), '→ no Photoshop, com a Adobe Fonts ativa, a camada usa a fonte certa');
+if (faltando.size) console.log('aviso: o preview usou a fonte de reserva em', [...faltando].join(', '), '→ no Photoshop, com a fonte instalada, a camada usa a fonte certa');

@@ -74,3 +74,101 @@ export async function abrePagina(chromium, cssFontes) {
 export async function fonteCarregou(page, chave) {
   return page.evaluate(async (fam) => { await document.fonts.ready; return [...document.fonts].some((ff) => ff.family.replace(/['"]/g, '') === fam && ff.status === 'loaded'); }, familia(chave));
 }
+
+// ---------- regras da marca (dez/2026) ----------
+// UMA fonte por carrossel: spec.fonte = helvetica | jimmy | skribblugh | avera. Na Helvetica, cada texto escolhe "peso".
+export const PESOS = ['ultraleve', 'fina', 'leve', 'regular', 'media', 'negrito', 'pesada', 'black'];
+export function chaveFonte(spec, tx, FONTES) {
+  const fam = spec.fonte || 'helvetica';
+  if (fam !== 'helvetica') {
+    if (!FONTES[fam]) throw new Error(`fonte do carrossel "${fam}" não existe (opções: helvetica, jimmy, skribblugh, avera)`);
+    return fam;
+  }
+  if (tx.fonte && tx.fonte.startsWith('helvetica') && FONTES[tx.fonte]) return tx.fonte; // compatível com o formato antigo
+  let p = (tx.peso || 'regular').toLowerCase(); const it = p.endsWith('-italica') || tx.italica; p = p.replace(/-italica$/, '');
+  if (!PESOS.includes(p)) throw new Error(`peso "${p}" não existe (opções: ${PESOS.join(', ')})`);
+  const k = 'helvetica' + (p === 'regular' ? '' : '-' + p) + (it ? '-italica' : '');
+  return FONTES[k] ? k : 'helvetica' + (p === 'regular' ? '' : '-' + p);
+}
+// texto claro é sempre branco puro
+export function corTexto(c) {
+  if (!c) return '#FFFFFF';
+  const { r, g, b } = hex(c); const lum = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+  return lum > 0.6 ? '#FFFFFF' : c;
+}
+// normaliza um texto do carrossel.json: fonte do carrossel, cor, destaque
+export function normaliza(spec, tx, FONTES, destaque) {
+  return { ...tx, fonte: chaveFonte(spec, tx, FONTES), cor: corTexto(tx.cor), destaque: tx.destaque && tx.destaque !== 'auto' ? tx.destaque : destaque };
+}
+
+// a cor de mais destaque das imagens do carrossel (saturada e presente), pros trechos [[...]]
+export async function corDestaque(spec, rel, sharp) {
+  if (spec.destaque && spec.destaque !== 'auto') return spec.destaque;
+  const fotos = spec.slides.map((s) => s.foto).filter(Boolean);
+  if (!fotos.length) return DESTAQUE;
+  const caixas = new Map(); // matiz em 24 faixas
+  for (const f of fotos) {
+    const { data } = await sharp(rel(f)).rotate().resize(96, 128, { fit: 'cover' }).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+    for (let i = 0; i < data.length; i += 3) {
+      const r = data[i] / 255, g = data[i + 1] / 255, b = data[i + 2] / 255; const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;
+      const s = mx ? d / mx : 0, v = mx; if (s < 0.4 || v < 0.35) continue;
+      let h = d === 0 ? 0 : mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h = (h * 60 + 360) % 360;
+      const k = Math.floor(h / 15); const c = caixas.get(k) || { w: 0, r: 0, g: 0, b: 0 }; const w = s * v * v;
+      c.w += w; c.r += data[i] * w; c.g += data[i + 1] * w; c.b += data[i + 2] * w; caixas.set(k, c);
+    }
+  }
+  if (!caixas.size) return DESTAQUE;
+  // a cor que SALTA, não a que domina: tira a matiz dominante (e as vizinhas, ±45°) e pega a mais clara e presente das outras,
+  // pra o destaque ler sobre a foto. Sem outra matiz forte, usa a dominante clareada.
+  const ord = [...caixas.entries()].sort((a, b) => b[1].w - a[1].w); const dom = ord[0][0];
+  const lum = (c) => (0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b) / c.w / 255;
+  const dist = (k) => Math.min(Math.abs(k - dom), 24 - Math.abs(k - dom));
+  const cand = ord.filter(([k, c]) => dist(k) >= 3 && c.w > ord[0][1].w * 0.03 && lum(c) > 0.45).sort((a, b) => b[1].w * lum(b[1]) ** 2 - a[1].w * lum(a[1]) ** 2);
+  const m = (cand[0] || ord[0])[1];
+  const k2 = cand[0] ? 1 : Math.max(1, 0.75 / Math.max(lum(m), 0.05)); // clareia a dominante se for escura
+  const to = (x) => Math.min(255, Math.round((x / m.w) * k2)).toString(16).padStart(2, '0');
+  return `#${to(m.r)}${to(m.g)}${to(m.b)}`.toUpperCase();
+}
+
+// a base do slide (fundo + foto + sombra) num PNG 1080x1440, e as peças pra camadas do PSD
+export async function baseSlide(s, rel, sharp) {
+  const pecas = []; const comp = [];
+  if (s.fundo) { const png = await sharp({ create: { width: SW, height: SH, channels: 4, background: { ...hex(s.fundo), alpha: 1 } } }).png().toBuffer(); pecas.push({ nome: 'Fundo', png, x: 0, y: 0 }); comp.push({ input: png, left: 0, top: 0 }); }
+  if (s.foto) {
+    const meta = await sharp(rel(s.foto)).metadata();
+    const [mw, mh] = (meta.orientation || 1) >= 5 ? [meta.height, meta.width] : [meta.width, meta.height];
+    const k = (s.ajuste || 'largura') === 'cobrir' ? Math.max(SW / mw, SH / mh) : SW / mw;
+    const lw = Math.round(mw * k), lh = Math.round(mh * k);
+    const png = await sharp(rel(s.foto)).rotate().resize(lw, lh, { kernel: 'lanczos3' }).ensureAlpha().png().toBuffer();
+    const top = Math.round((SH - lh) / 2) + (s.desloca_y || 0), dx = Math.round((SW - lw) / 2);
+    pecas.push({ nome: 'Foto', png, x: dx, y: top, w: lw, h: lh }); // o excesso fica fora do canvas pra reenquadrar
+    const vx = Math.max(0, -dx), vy = Math.max(0, -top), vw = Math.min(lw - vx, SW - Math.max(0, dx)), vh = Math.min(lh - vy, SH - Math.max(0, top));
+    comp.push({ input: await sharp(png).extract({ left: vx, top: vy, width: vw, height: vh }).png().toBuffer(), left: Math.max(0, dx), top: Math.max(0, top) });
+  }
+  if (s.sombra) {
+    const y0 = Math.round(SH * (s.sombra.de ?? 0.5)), y1 = Math.round(SH * (s.sombra.ate ?? 1)); const c = s.sombra.cor || '#0B0B12';
+    const svg = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${SW}" height="${y1 - y0}"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c}" stop-opacity="0"/><stop offset="1" stop-color="${c}" stop-opacity="${s.sombra.opacidade ?? 0.85}"/></linearGradient></defs><rect width="100%" height="100%" fill="url(#g)"/></svg>`);
+    const png = await sharp(svg).png().toBuffer(); pecas.push({ nome: 'Sombra', png, x: 0, y: y0 }); comp.push({ input: png, left: 0, top: y0 });
+  }
+  const png = await sharp({ create: { width: SW, height: SH, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 1 } } }).composite(comp).png().toBuffer();
+  return { png, pecas };
+}
+
+// logo: preto ou branco, o que der mais contraste com o que está embaixo dele
+export const LOGOS = { branco: path.join(SKILL, 'assets/marca/logo-branco.png'), preto: path.join(SKILL, 'assets/marca/logo-preto.png') };
+export function logoNoSlide(spec, n) {
+  const L = spec.logo; if (!L || L.usar === false) return null;
+  const sl = L.slides ?? 'todos'; const N = spec.slides.length;
+  const ok = sl === 'todos' || (sl === 'capa' && n === 1) || (sl === 'capa-e-final' && (n === 1 || n === N)) || (Array.isArray(sl) && sl.includes(n));
+  if (!ok) return null;
+  const t = L.tamanho || 110, m = L.margem ?? 56; const pos = L.posicao || 'topo-centro';
+  const x = pos.endsWith('esq') ? m : pos.endsWith('dir') ? SW - m - t : Math.round((SW - t) / 2);
+  const y = pos.startsWith('base') ? SH - m - t - 40 : m; // no pé, sobe 40 px pra fugir do ícone de som
+  return { x, y, t, versao: L.versao || 'auto' };
+}
+export async function escolheLogo(basePng, lg, sharp) {
+  if (lg.versao !== 'auto') return lg.versao;
+  const { data } = await sharp(basePng).extract({ left: lg.x, top: lg.y, width: lg.t, height: lg.t }).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+  let s = 0; for (let i = 0; i < data.length; i += 3) s += 0.2126 * data[i] + 0.7152 * data[i + 1] + 0.0722 * data[i + 2];
+  return s / (data.length / 3) / 255 > 0.55 ? 'preto' : 'branco';
+}

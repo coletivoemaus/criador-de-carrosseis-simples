@@ -15,7 +15,7 @@
 - Como fala: 
 
 ## Tipografia (uma alta, uma quieta, uma etiqueta opcional)
-- **Alta (título):** fonte, peso, caixa (ex.: "Helvetica Neue LT Pro 75 Bold, tracking -25, entrelinha 1.02")
+- **Alta (título):** fonte, peso, caixa (ex.: "Helvetica Neue Bold, tracking -25, entrelinha 1.02")
 - **Quieta (apoio e corpo):** 
 - **Etiqueta (mono/script):** 
 - **Arquivos das fontes (caminho):** 
@@ -49,7 +49,7 @@
 - **@:** `@coletivo_emaus` · site `coletivoemaus.com` · voz de frente `@tomdoemaus`. O @ entra só no cabeçalho de três pontas (Helvetica 65 Medium 20 px): `Coletivo Emaús` · `@coletivo_emaus` · `2026 //`.
 - **Uma frase:** streetwear cristão; cada peça nasce de uma mensagem. Bordão: **FOGO E GLÓRIA**.
 - **Tom:** pessoal/confissão + direto. Português falado ("q", "vc"), exclamação, pergunta ao leitor, inglês de rua ("Blessed", "Pray and destrói"). Jesus como alguém que chega, espera, se apresenta.
-- **Tipografia:** família **Helvetica Neue LT Pro** (Adobe Fonts) no editorial: 75 Bold título, 55 Roman corpo, 65 Medium etiqueta. Uma voz manuscrita por carrossel, escolhida pelo tipo de post: `jimmy` (reflexão), `skribblugh` (lançamento/palavra de ordem), `avera` (versículo/citação). Arquivos: `assets/fonts/marca/` (fora do git).
+- **Tipografia:** família **Helvetica Neue** no editorial: 75 Bold título, 55 Roman corpo, 65 Medium etiqueta. Uma voz manuscrita por carrossel, escolhida pelo tipo de post: `jimmy` (reflexão), `skribblugh` (lançamento/palavra de ordem), `avera` (versículo/citação). Arquivos: `assets/fonts/marca/` (fora do git).
 - **Cor:** azul Emaús `#0B1F5C` (escuro) · azul ultramar `#1238A8` (cenas) · ouro `#E8B04F` (o único acento: uma expressão por slide) · creme `#F6EBD2` (texto sobre foto) · papel `#F4F3F1` · tinta `#16151A`. Lidera o azul; o ouro é a luz.
 - **Elenco:** personagem ilustrado recorrente (jovem de cabelo cacheado), gerado no Higgsfield com a mesma referência de rosto em todas as cenas. Sem rosto real do Tom nas cenas, a não ser que o pedido diga.
 - **Set:** quarto e corredor de paredes azul ultramar com sol dourado entrando por janela ou porta; rua de bairro ao entardecer; mesa com amigos. A peça da marca é o ponto mais claro do quadro.

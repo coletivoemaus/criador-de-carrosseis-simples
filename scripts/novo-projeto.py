@@ -2,7 +2,7 @@
   python3 ~/.claude/skills/criador-de-carrosseis-simples/scripts/novo-projeto.py <pasta-do-projeto> [--marca <MARCA.md>]
 Estrutura (a mesma do projeto aprovado "layouts de capa"):
   MARCA.md BRIEF.md docs/ refs/ assets/{fonts,geradas,recortes,identidade} src/kit/ src/slides/ audio/ resultados/{estatico,quadros,folhas,testes} scripts/ preview.html
-Os pacotes (playwright, ag-psd, sharp) vêm por link simbólico do node_modules da skill (rode `npm i` nela uma vez)
+Os pacotes (playwright, ag-psd, sharp, gsap) vêm por link simbólico do node_modules da skill (rode `npm i` nela uma vez)
 ou de PLAYWRIGHT_DIR. As fontes da marca (assets/fonts/marca/*.otf, fora do git) são copiadas se existirem.
 Também cria carrossel.json (o roteiro do PSD e da animação: scripts/psd.mjs e scripts/animar.mjs)."""
 import argparse, os, shutil, sys, json
@@ -22,7 +22,8 @@ for f in os.listdir(os.path.join(SK, 'assets', 'fonts')):
     if os.path.isfile(os.path.join(SK, 'assets', 'fonts', f)): shutil.copy(os.path.join(SK, 'assets', 'fonts', f), os.path.join(dest, 'assets', 'fonts', f))
 M = os.path.join(SK, 'assets', 'fonts', 'marca'); otfs = [f for f in os.listdir(M) if f.lower().endswith(('.otf', '.ttf'))] if os.path.isdir(M) else []
 for f in otfs: shutil.copy(os.path.join(M, f), os.path.join(dest, 'assets', 'fonts', 'marca', f))
-if len(otfs) < 3: print('aviso: faltam as fontes da marca em', M, '(Jimmy, Skribblugh, Avera) → o render usa a reserva; o PSD continua chamando pelo nome')
+if len(otfs) < 19: print('aviso: faltam fontes da marca em', M, '(16 da Helvetica Neue + Jimmy, Skribblugh, Avera) → o render usa a reserva; o PSD continua chamando pelo nome')
+shutil.copytree(os.path.join(SK, 'assets', 'marca'), os.path.join(dest, 'assets', 'marca'), dirs_exist_ok=True)  # logos preto e branco
 # as duas folhas que o projeto edita por cima do motor: fontes baixadas (fontes.py) e tokens da marca/referência
 open(os.path.join(dest, 'src', 'kit', 'fontes.css'), 'w').write('/* fontes extras do projeto · gerado por scripts/fontes.py (vazio = só as fontes do padrão-base) */\n')
 open(os.path.join(dest, 'src', 'kit', 'marca.css'), 'w').write('''/* marca.css · tokens deste projeto por cima do kit.css. Vazio = padrão-base aprovado.
@@ -41,7 +42,7 @@ shutil.copy(os.path.join(T, 'STORYBOARD.md'), os.path.join(dest, 'docs', 'STORYB
 shutil.copy(a.marca if a.marca and os.path.exists(a.marca) else os.path.join(T, 'MARCA.md'), os.path.join(dest, 'MARCA.md'))
 nm = next((os.path.join(d, 'node_modules') for d in [os.environ.get('PLAYWRIGHT_DIR'), SK] if d and os.path.isdir(os.path.join(d, 'node_modules', 'ag-psd'))), None)
 if nm: os.symlink(nm, os.path.join(dest, 'node_modules'))
-else: print('aviso: pacotes não encontrados → rode  npm i  em', SK, '(ou npm i playwright ag-psd sharp na pasta do projeto)')
+else: print('aviso: pacotes não encontrados → rode  npm i  em', SK, '(ou npm i playwright ag-psd sharp gsap na pasta do projeto)')
 json.dump({'name': os.path.basename(dest), 'private': True, 'type': 'module'}, open(os.path.join(dest, 'package.json'), 'w'), indent=2)
 open(os.path.join(dest, '.gitignore'), 'w').write('node_modules\nbuild\n')
 print('projeto criado em', dest)

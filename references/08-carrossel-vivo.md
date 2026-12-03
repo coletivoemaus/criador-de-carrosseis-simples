@@ -1,9 +1,10 @@
 # Carrossel vivo: do estático aprovado ao MP4 em loop
 
-## Rota rápida da Emaús: `scripts/animar.mjs` (sem HTML por slide)
-Quando o Tom pede "anima esse slide" ou "o carrossel todo animado", a entrega é MP4, sem PSD nos slides animados. O roteiro é o mesmo `carrossel.json` do PSD:
-- `node scripts/animar.mjs carrossel.json --slides 1` → `resultados/animado/slide-01.mp4`; `--todos` anima todos; `--junto` faz também `carrossel.mp4` (os não animados entram parados).
-- Fundo por slide: `"movimento"` (`zoom-in`, `zoom-out`, `sobe`, `desce`, `parado`) sobre a foto, ou `"video"` com o clipe animado no Higgsfield (imagem → vídeo; a cena se mexe de verdade e o texto entra por cima), ou `"fundo"` com uma cor.
-- Texto por camada: `"entrada"` (`sobe`, `aparece`, `palavra`, `nenhuma`) e `"atraso"` em segundos. Duração padrão 6 s (`"duracao"`).
-- 1080x1440, 30 fps, H.264. Sem áudio: a música entra no Instagram. Confira três quadros de cada MP4 antes de entregar.
+## Rota rápida da Emaús: `scripts/animar.mjs` (HyperFrames)
+Quando o Tom pede "anima esse slide" ou "o carrossel todo animado", a entrega é MP4, sem PSD nos slides animados. O roteiro é o mesmo `carrossel.json` do PSD, com as mesmas regras (uma fonte, branco puro, destaque auto, logo pelo contraste).
+- `node scripts/animar.mjs carrossel.json --slides 1` → `resultados/animado/slide-01.mp4`; `--todos` anima todos; `--junto` faz também `carrossel.mp4` com "push" lateral de 0,3 s entre os slides; `--rascunho` renderiza rápido pra conferir o ritmo.
+- Motor: cada slide vira uma composição [HyperFrames](https://github.com/heygen-com/hyperframes) (HTML + GSAP, renderizada quadro a quadro) em `resultados/animado/.comp/slide-NN/`. Dá pra abrir com `npx hyperframes preview` e ajustar à mão.
+- Estilo (do vídeo de referência do carrossel vivo): grade de 120 BPM (tempo = 0,5 s); a foto **assenta** (zoom 1,12 + desfoque → nítida em 1,4 s, expo.out) e para; título entra **palavra a palavra com mola** (sobe 40 px, escala 0,85 → 1, back.out, 60–100 ms entre palavras); título curto e gigante entra **letra a letra** com o tracking fechando e desfoque saindo, e dá uma pancada ao assentar; corpo **sobe de dentro de uma máscara** (expo.out); cabeçalho só aparece; o `[[destaque]]` chega branco e **acende** na cor de destaque com um pulso; o logo entra no primeiro tempo. Depois de assentado, nada se mexe (sem zoom lento rastejando).
+- Por texto: `"entrada"` (`auto`, `letra`, `palavra`, `linha`, `aparece`, `nenhuma`) e `"atraso"` (s). Por slide: `"duracao"` (s; o padrão fecha 2 s depois do último texto), `"movimento"` (`assenta` ou `parado`) e `"video"` com o clipe animado no Higgsfield (imagem → vídeo) no lugar da foto.
+- 1080x1440, 30 fps, H.264. Sem áudio: a música entra no Instagram. Confira quadros de cada MP4 antes de entregar.
 A rota completa abaixo (HTML + `seek(t)` + música + testes de loop) continua valendo para carrosséis desenhados slide a slide.

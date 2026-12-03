@@ -56,11 +56,15 @@ Medido na referência e convertido para o quadro 1080x1440:
 | Reflexão / pergunta / devocional | `jimmy` (TC Jimmy Sans Pro Bold) | Helvetica Neue 45 Light | Arredondada e feita à mão: voz de conversa, próxima. |
 | Lançamento / drop / palavra de ordem ("FOGO E GLÓRIA", "Pray and destrói") | `skribblugh` em caixa alta, gigante, uma palavra ou duas | Helvetica Neue 65 Medium | Traço de marcador: rua, urgência, cara de estampa. |
 | Versículo / citação / assinatura | `avera` (pincel) | Helvetica Neue 55 Roman para a referência ("Habacuque 2:14") | Pincel lê como escrito à mão, íntimo. |
-| Promoção / Black Friday / cupom | Helvetica Neue 97 Black Condensed em caixa alta | Helvetica Neue 65 Medium | Peso e aperto de cartaz. |
+| Promoção / Black Friday / cupom | Helvetica Neue Black em caixa alta | Helvetica Neue Medium | Peso de cartaz. |
 
-Regra: uma fonte da marca por carrossel (no máximo uma "voz manuscrita" + a Helvetica). Nunca as três manuscritas juntas.
+Regra (Tom, dez/2026): **UMA fonte no carrossel inteiro.** Se for Helvetica, a família inteira (cada texto escolhe o peso); se for Jimmy, Skribblugh ou Avera, essa em todos os textos. A coluna "Apoio" acima só vale quando a escolhida é a Helvetica.
 
-**Licença:** Skribblugh é "Freeware, Non-Commercial" e as da Tom Chalky (Jimmy, Avera) vêm com licença "Personal Use". Post de venda é uso comercial: confirme ou compre a licença comercial antes de usar essas três em anúncio ou lançamento. A Helvetica Neue da Adobe Fonts cobre uso comercial.
+**Cor e logo:** texto claro é sempre branco puro (#FFFFFF). O destaque `[[assim]]` sai na cor mais forte das imagens do carrossel (`"destaque": "auto"`, ex.: o ouro da luz nas ilustrações). O logo "*ê" entra preto ou branco, o que der mais contraste com o fundo embaixo dele.
+
+**A fonte compõe a imagem:** o texto não é legenda jogada em cima. Ele ocupa o espaço que a cena deixa (céu, parede, chão), em tamanho de cartaz, alinhado às linhas da imagem, e a palavra-chave pode ganhar escala própria.
+
+**Licença:** Skribblugh é "Freeware, Non-Commercial" e as da Tom Chalky (Jimmy, Avera) vêm com licença "Personal Use". Post de venda é uso comercial: confirme ou compre a licença comercial antes de usar essas três em anúncio ou lançamento. A Helvetica Neue é a da marca (arquivos do Tom).
 
 ## 6. Entregas
 - **Estático:** um PSD inteiro sem corte (1080 × nº de slides por 1440), uma pasta por slide com `Foto`, `Sombra` (se houver) e cada texto numa camada de texto editável; linhas-guia nas divisas. `node scripts/psd.mjs carrossel.json`.

@@ -21,23 +21,23 @@ git clone https://github.com/coletivoemaus/criador-de-carrosseis-simples.git ~/.
 cd ~/.claude/skills/criador-de-carrosseis-simples && npm i
 ```
 
-Depois ponha as três fontes da marca em `assets/fonts/marca/` (veja `assets/fonts/marca/LEIA.md`; elas não vão pro git) e ative a família **Helvetica Neue LT Pro** na Adobe Fonts. Pronto: é só pedir um carrossel no Claude Code (ou chamar `/criador-de-carrosseis-simples`).
+Depois ponha a família Helvetica Neue e as três fontes da marca em `assets/fonts/marca/` (veja `assets/fonts/marca/LEIA.md`; elas não vão pro git). Pronto: é só pedir um carrossel no Claude Code (ou chamar `/criador-de-carrosseis-simples`).
 
 ## Fontes
 
 | Chave | Fonte | Onde |
 |---|---|---|
-| `helvetica`, `helvetica-leve`, `helvetica-media`, `helvetica-negrito`, `helvetica-negrito-condensada`, `helvetica-black-condensada` (e itálicas, ultraleve, fina) | Helvetica Neue LT Pro | Adobe Fonts (assinatura) |
+| `helvetica` (pesos por texto: ultraleve, fina, leve, regular, media, negrito, pesada, black, e `-italica`) | Helvetica Neue | `assets/fonts/marca/` |
 | `jimmy` | TC Jimmy Sans Pro Bold | `assets/fonts/marca/` |
 | `skribblugh` | Skribblugh | `assets/fonts/marca/` |
 | `avera` | Avera Sans TC Brush | `assets/fonts/marca/` |
 
-O PSD chama cada fonte pelo nome PostScript (`assets/engine/fontes-marca.json`); o Photoshop redesenha as camadas de texto ao abrir. Atenção: Skribblugh é freeware não comercial e as da Tom Chalky têm licença pessoal; para post de venda, confirme a licença comercial.
+Uma fonte por carrossel (`"fonte"` no carrossel.json). O PSD chama cada fonte pelo nome PostScript (`assets/engine/fontes-marca.json`); o Photoshop redesenha as camadas de texto ao abrir. Atenção: Skribblugh é freeware não comercial e as da Tom Chalky têm licença pessoal; para post de venda, confirme a licença comercial.
 
 ## Dependências
 
-- Node 18+ com `npm i` na pasta da skill (ag-psd, sharp, playwright) e o Chromium do Playwright.
-- ffmpeg (animação).
+- Node 18+ com `npm i` na pasta da skill (ag-psd, sharp, playwright, gsap) e o Chromium do Playwright.
+- Animação: [HyperFrames](https://github.com/heygen-com/hyperframes) (`npx hyperframes`, baixado sozinho na primeira vez), Chrome e ffmpeg.
 - Python 3 com Pillow (folha de contato e teste de miniatura).
 - Pro carrossel vivo em HTML: Python com numpy, scipy e Pillow; opencv-python só pro `fundo-limpo.py`.
 - Higgsfield (opcional) pra gerar e animar as cenas.

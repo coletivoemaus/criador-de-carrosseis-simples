@@ -62,17 +62,20 @@ Todo carrossel novo começa com estas perguntas, juntas, numa mensagem curta. Pu
    - Se gerar: **quantas** imagens e **quais referências** (fotos da peça, do personagem, de cena). Mostro a lista de cenas com o custo em créditos antes de gerar.
 2. **Quantos slides?** (a largura do PSD é 1080 × esse número).
 3. **Quer texto nas imagens?** Se sim: me passe o texto ou o tema, e eu escrevo a copy no tom da marca.
-4. **Que tipo de post é, e quer mudar a fonte?** Sugiro pela tabela de `11-marca-emaus.md` §5: história/testemunho → Helvetica Neue; reflexão → Jimmy; lançamento/palavra de ordem → Skribblugh; versículo/citação → Avera; promoção → Helvetica Black Condensed. O Tom pode trocar.
-5. **Quer animar?** Nenhum slide (só PSD), um ou alguns (quais? esses saem em MP4 e o resto no PSD), ou o carrossel todo (só MP4, sem PSD; diga se quer também um vídeo único).
+4. **Qual fonte no carrossel inteiro?** Uma só: Helvetica Neue (a família inteira, com peso por texto), Jimmy, Skribblugh ou Avera. Sugiro pelo tipo de post (`11-marca-emaus.md` §5): história/testemunho/promoção → Helvetica; reflexão → Jimmy; lançamento/palavra de ordem → Skribblugh; versículo/citação → Avera.
+5. **Quer o logo?** Se sim: em quais slides (todos, só a capa, capa e final) e onde (topo ou pé; centro, esquerda ou direita). Eu escolho preto ou branco pelo contraste.
+6. **Quer animar?** Nenhum slide (só PSD), um ou alguns (quais? esses saem em MP4 e o resto no PSD), ou o carrossel todo (só MP4, sem PSD; diga se quer também um vídeo único).
+
+Regras fixas (não pergunte): texto claro é sempre branco puro; o destaque `[[assim]]` sai na cor mais forte das imagens (`"destaque": "auto"`); a fonte compõe a imagem (texto grande, no espaço que a cena deixa, alinhado às linhas dela), nunca uma legenda jogada em cima.
 
 Infira o resto e registre como "assumido": tema e frase única (do pedido), arquétipo (pelo resultado: reflexão → share/comentário; lançamento → clique no site; testemunho → follow), tom e elenco do `MARCA.md`, português do Brasil. Teto de créditos do Higgsfield sem perguntar: 30; acima disso, mostre a lista com o custo.
 
-Depois das respostas, preencha `carrossel.json` (um item por slide: `foto`, `ajuste`, `sombra`, `textos` com `fonte`, `tamanho`, `cor`, posição e `[[destaque]]`; `animar`, `movimento`, `video` para os animados) e mostre a copy antes de gerar os arquivos. Para a cena se mexer de verdade (cabelo, luz, pessoa andando), anime a imagem no Higgsfield (imagem → vídeo, 3:4 ou 9:16) e ponha o clipe em `"video"` do slide.
+Depois das respostas, preencha `carrossel.json` (um item por slide: `foto`, `ajuste`, `sombra`, `textos` com `peso` (na Helvetica), `tamanho`, posição e `[[destaque]]`; `animar`, `movimento`, `video` para os animados; no topo `fonte`, `destaque` e `logo`) e mostre a copy antes de gerar os arquivos. Para a cena se mexer de verdade (cabelo, luz, pessoa andando), anime a imagem no Higgsfield (imagem → vídeo, 3:4 ou 9:16) e ponha o clipe em `"video"` do slide.
 
 ## A rota rápida (fotos + texto → PSD ou MP4)
 1. Respostas das perguntas → `carrossel.json` (copy no tom da marca, fonte pelo tipo de post, ouro numa expressão por slide, margem 64, cabeçalho de três pontas se for editorial).
 2. **Parada:** mostre a copy slide a slide e a fonte escolhida; espere o OK.
-3. `node scripts/psd.mjs carrossel.json` → `resultados/carrossel.psd` + `_preview.jpg`. Olhe o preview de verdade (Read) antes de entregar. Se o aviso de fonte de reserva aparecer, diga que o preview usou a reserva e que no Photoshop, com a Adobe Fonts ativa, as camadas usam a fonte certa.
+3. `node scripts/psd.mjs carrossel.json` → `resultados/carrossel.psd` + `_preview.jpg`. Olhe o preview de verdade (Read) antes de entregar. Se o aviso de fonte de reserva aparecer, faltam os arquivos em `assets/fonts/marca/`: avise.
 4. Animados: `node scripts/animar.mjs carrossel.json --slides N` (ou `--todos`, `--junto`) → `resultados/animado/slide-NN.mp4` (e `carrossel.mp4`). Confira três quadros de cada (início, meio, fim).
 5. Entregue: o PSD (ou os MP4), o preview e a legenda do post no tom da marca.
 
