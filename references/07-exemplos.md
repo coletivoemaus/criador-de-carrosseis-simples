@@ -1,22 +1,16 @@
-# Exemplos do Alex em `assets/exemplos/` e o que cada um ensina
+# Exemplos: o acervo da marca primeiro, a gramática de terceiros só como estudo
 
-A skill é autossuficiente como referência de design de carrossel: os **179 slides dos 19 carrosséis** estão em `assets/exemplos/todos/NN-sMM.jpg` (540 px), indexados em `assets/exemplos/indice.md` por post, posição (capa, slide 2, regra, virada, CTA), fundo (claro, escuro, foto) e primeiras palavras do texto. Os 36 abaixo são os destaques, com o que cada um ensina.
+## Acervo da marca (`assets/acervo/`, vai junto com a skill)
+As cenas e os carrosséis aprovados do Coletivo Emaús: `assets/acervo/emaus/cena-NN.jpg`, `assets/acervo/indice.md` (posição, fundo, onde cabe o texto) e `assets/acervo/licoes.md` (o que cada um ensina). Os carrosséis inteiros ficam em `assets/exemplos/aprovado/emaus-*.jpg`. Antes de entregar, compare com eles: é a mesma família (azul ultramar + luz de ouro, Helvetica + uma voz manuscrita)? Quando um carrossel novo passar na crítica, acrescente-o com `node scripts/acervo.mjs add <pasta-do-projeto> --post NNN --titulo "…" --posicoes capa,slide2,regra,…` e preencha `indice.md` e `licoes.md`.
 
-Se a pasta `assets/exemplos/` não existir nesta instalação (o acervo não é redistribuído: são imagens do @growithalex), pule a consulta visual e siga só pela receita de `02-padrao-base.md`; o teste de aceite passa a ser a rubrica de `06-critica.md`.
+## Acervo de estudo (`assets/exemplos/todos/`, só local, opcional)
+Os slides que deram origem à gramática-base são de terceiros e não vão no repositório. Se a pasta existir na máquina, as tabelas abaixo dizem o que cada destaque ensina; se não existir, siga as tabelas como texto e o acervo da marca como imagem. O teste de aceite visual é sempre contra o acervo da marca.
 
-## Acervo próprio (`assets/acervo/`, vai junto com a skill)
-Os carrosséis aprovados do autor, no mesmo formato: `assets/acervo/todos/NNN-sMM.jpg` (540 px), `assets/acervo/indice.md` por post, posição e fundo, e `assets/acervo/licoes.md` com o que cada destaque (`posição-NNN-sMM.jpg`) ensina. Os posts contam a partir de 101. Use os dois acervos do mesmo jeito: 3 a 6 exemplos da mesma posição e fundo, um atributo de cada. Quando um carrossel novo passar na crítica e você gostar dele, acrescente-o com `node scripts/acervo.mjs add <pasta-do-projeto> --post NNN --titulo "…" --posicoes capa,slide2,regra,…` e preencha as primeiras palavras no `indice.md` e as lições no `licoes.md`.
-
-## O carrossel aprovado como régua (`assets/exemplos/aprovado/`)
-O projeto "a mesma capa, oito layouts" (out/2026) é o melhor resultado até agora e vai junto com a skill: `layouts-de-capa-estatico.jpg` (os 10 slides), `layouts-de-capa-cenas.jpg` (as fotos geradas, com e sem fundo), `layouts-de-capa-slide-02-por-batida.jpg` (a coreografia de um cartão), `layouts-de-capa-teste-quadro0.jpg` e `layouts-de-capa-teste-loop.jpg` (o que "aprovado" quer dizer no vivo). Antes de entregar, compare com eles: é a mesma família?
-
-## Como usar o acervo antes de desenhar
-1. Pra cada slide que você vai desenhar, abra 3 a 6 exemplos da **mesma posição e do mesmo fundo** (`indice.md` → `todos/`). Olhe de verdade (Read na imagem).
-2. Tire **uma coisa de cada referência**: a escala da palavra gigante de uma, a grade do par de outra, o rodapé de outra. Seis referências, seis atributos, e ninguém rastreia (regra do Alex).
-3. Pegue a gramática (grade, escala, dispositivo, ritmo entre slides), nunca o conteúdo, a cena, o rosto nem o cabeçalho dele.
-4. A linha "ritmo" de cada post no índice mostra a alternância de fundos que ele usa; copie o princípio da alternância, não a sequência.
-
-Os posts originais em tamanho real não vêm com a skill (direitos de terceiros): quem quiser ver o arquivo inteiro, estude direto no Instagram dele.
+## Como usar antes de desenhar
+1. Pra cada slide, abra 3 a 6 exemplos da **mesma posição e do mesmo fundo** (acervo da marca primeiro). Olhe de verdade (Read na imagem).
+2. Tire **uma coisa de cada referência**: a escala de uma, a grade de outra, o cabeçalho de outra. Seis referências, seis atributos.
+3. Pegue a gramática (grade, escala, dispositivo, ritmo), nunca o conteúdo, a cena, o rosto ou a marca de outra conta.
+4. Copie o princípio da alternância de fundos, não a sequência.
 
 ## Capas (`capa-*`)
 | Arquivo | O que ensina |
@@ -78,4 +72,4 @@ Os posts originais em tamanho real não vêm com a skill (direitos de terceiros)
 
 ## Referência dada (`assets/exemplos/referencia-dada/`, só local)
 
-Exemplo de ponta a ponta da rota de `09-referencia.md` numa referência de outro estilo (o carrossel "Flowpilot": SaaS claro, UI desenhada, Switzer + serifa itálica): a folha da perícia com as medidas desenhadas (`flowpilot-folha-pericia.jpg`), a perícia em números (`flowpilot-pericia.md`), o lado a lado nosso × referência (`flowpilot-lado-a-lado.png`) e a comparação numérica (`flowpilot-comparacao.md`). Mais a perícia de um post do Alex (`alex-folha-pericia.jpg`) pra ver a ferramenta no padrão-base. O guia escrito a partir disso está em `assets/templates/guia-de-estilo-exemplo-referencia-diferente.md`.
+Exemplo de ponta a ponta da rota de `09-referencia.md` numa referência de outro estilo (o carrossel "Flowpilot": SaaS claro, UI desenhada, Switzer + serifa itálica): a folha da perícia com as medidas desenhadas (`flowpilot-folha-pericia.jpg`), a perícia em números (`flowpilot-pericia.md`), o lado a lado nosso × referência (`flowpilot-lado-a-lado.png`) e a comparação numérica (`flowpilot-comparacao.md`). Mais a perícia de um post do padrão-base (`folha-pericia.jpg`) pra ver a ferramenta no padrão-base. O guia escrito a partir disso está em `assets/templates/guia-de-estilo-exemplo-referencia-diferente.md`.

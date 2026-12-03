@@ -1,6 +1,6 @@
 # A capa: cinco passos, dois testes, três rotas de elenco
 
-A capa é vista do tamanho de um selo, sem som, sem movimento, sem autoplay. Alguém precisa decidir apertar. Os cinco passos vêm do vídeo "How I Create Visual Hooks" do Alex; cada passo gera um asset e eles se empilham.
+A capa é vista do tamanho de um selo, sem som, sem movimento, sem autoplay. Alguém precisa decidir apertar. Os cinco passos vêm do estudo de capas virais que deu origem à gramática; cada passo gera um asset e eles se empilham.
 
 ## Os cinco passos (nesta ordem; o texto entra por último)
 1. **Mundo (o fundo).** O lugar onde a capa vive, ainda sem ninguém e sem texto. Nunca a ilustração do tema: pares de fontes → deserto de sal; storytelling → campo ao entardecer; arquétipos → carro em chamas no meio do nada. A distância entre o que se vê e o que a palavra diz é o que faz parar. Decida AGORA onde o texto vai sentar: o fundo precisa de espaço vazio pra ele (céu limpo no topo, chão liso embaixo). Objetos que fazem parte do lugar (a cadeira, a mesa) entram aqui. Inspiração por palavras do CENÁRIO (não do tema) em cosmos.so, Pinterest, capas de disco, pôsteres de cinema, capas de revista; anote quatro referências e o que gosta em cada uma (horizonte baixo, dois tons, sol duro, sombra nítida); a lista vira o prompt.
@@ -42,7 +42,7 @@ No projeto aprovado "a mesma capa, oito layouts" as fotos foram geradas no Higgs
 Escreva cada cena assim no BRIEF: lugar · hora e luz · pose e roupa · o que está na mão ou no chão (a prova) · onde fica o espaço vazio pro texto · o que NÃO pode aparecer (texto, logos). Depois o prompt segue a fórmula acima (o que fica igual, coisas reais, layout em números, nunca texto).
 
 ## O set recorrente (o "mundo" da conta)
-Toda capa volta ao mesmo tipo de lugar até ele virar da conta (regra "world" do Alex). No `MARCA.md` fica o set e a cena do CTA; se a conta ainda não tem, proponha um no BRIEF a partir do tema e registre como "a confirmar". No exemplo do `MARCA.md` (a conta do autor), o set aprovado é a paisagem aberta ao entardecer (estrada, campo, descampado, píer) e o CTA é o quiosque de praia.
+Toda capa volta ao mesmo tipo de lugar até ele virar da conta (regra "world" da gramática-base). No `MARCA.md` fica o set e a cena do CTA; se a conta ainda não tem, proponha um no BRIEF a partir do tema e registre como "a confirmar". No exemplo do `MARCA.md` (a conta do autor), o set aprovado é a paisagem aberta ao entardecer (estrada, campo, descampado, píer) e o CTA é o quiosque de praia.
 
 ## Preparo das fotos pro vivo (camadas)
 - **Recorte sem fundo** da pessoa (Higgsfield remove fundo, 1 crédito) → `assets/recortes/cenaN-pessoa-sem-fundo.png`.

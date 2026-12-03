@@ -11,7 +11,7 @@ import { createRequire } from 'node:module';
 const ROOT = process.cwd();
 let chromium;
 try { ({ chromium } = createRequire(path.join(ROOT, 'package.json'))('playwright')); }
-catch { ({ chromium } = createRequire(path.join(process.env.PLAYWRIGHT_DIR || (process.env.HOME + '/carroussel/projetos/orbit-saas-02'), 'package.json'))('playwright')); }
+catch { ({ chromium } = createRequire(path.join(process.env.PLAYWRIGHT_DIR || process.env.SKILL_DIR || (process.env.HOME + '/.claude/skills/criador-de-carrosseis-simples'), 'package.json'))('playwright')); }
 const EXE = process.env.CHROME_HEADLESS || (process.env.HOME + '/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell');
 const FPS = 30;
 const TIPOS = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.ttf': 'font/ttf', '.json': 'application/json', '.wav': 'audio/wav', '.mp4': 'video/mp4', '.svg': 'image/svg+xml' };
@@ -30,14 +30,14 @@ function servidor() {
   });
 }
 async function abrir(browser, porta, s) {
-  const page = await browser.newPage({ viewport: { width: 1080, height: 1350 }, deviceScaleFactor: 1 });
+  const page = await browser.newPage({ viewport: { width: 1080, height: 1440 }, deviceScaleFactor: 1 });
   page.on('pageerror', (e) => console.error(`[slide ${s}]`, e.message));
   page.on('console', (m) => { if (m.type() === 'error') console.error(`[slide ${s}]`, m.text()); });
   await page.goto(`http://127.0.0.1:${porta}/src/slides/slide-${s}.html`);
   await page.waitForFunction(() => window.__ready === true || window.__pronto === true, null, { timeout: 30000 });
   return page;
 }
-const shot = (page, t, file) => page.evaluate((tt) => window.seek(tt), t).then(() => page.screenshot(file ? { path: file, clip: { x: 0, y: 0, width: 1080, height: 1350 } } : { clip: { x: 0, y: 0, width: 1080, height: 1350 } }));
+const shot = (page, t, file) => page.evaluate((tt) => window.seek(tt), t).then(() => page.screenshot(file ? { path: file, clip: { x: 0, y: 0, width: 1080, height: 1440 } } : { clip: { x: 0, y: 0, width: 1080, height: 1440 } }));
 
 const [modo, a1, a2, a3] = process.argv.slice(2);
 const srv = await servidor(); const porta = srv.address().port;

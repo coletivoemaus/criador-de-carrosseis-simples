@@ -1,10 +1,10 @@
 # Copy · camada 2 (padrão-base) e camada 3 (variações), posição por posição
 
-Cada fórmula vem em quatro partes: **mecanismo** (por que funciona; isso é invariante), **forma-base** (a fórmula do Alex; ponto de partida), **quando trocar** (sinais no pedido ou na marca) e **como variar** (derive do mecanismo, nunca da frase). Números medidos em 334 frases de legenda e 179 slides.
+Cada fórmula vem em quatro partes: **mecanismo** (por que funciona; isso é invariante), **forma-base** (a fórmula da gramática-base; ponto de partida), **quando trocar** (sinais no pedido ou na marca) e **como variar** (derive do mecanismo, nunca da frase). Números medidos em 334 frases de legenda e 179 slides.
 
 ## 0. A voz (vale pra todas as posições)
 
-| Medida no Alex | Valor | Como tratar |
+| Medida na gramática-base | Valor | Como tratar |
 |---|---|---|
 | Palavras por frase (mediana) | 7 | Faixa de referência: até 10. Não é meta. |
 | Frases terminando em "?" | 0 | Pergunta retórica é a primeira coisa a cortar. Tom institucional pode ter uma. |
@@ -31,7 +31,7 @@ Cada fórmula vem em quatro partes: **mecanismo** (por que funciona; isso é inv
 
 **Mecanismo:** criar um querer em meio segundo, em miniatura. Título de 2 a 4 palavras, uma delas gigante que lê como forma. Rodapé em trio: quantidade · unidade · prova.
 
-**Forma-base (por frequência no Alex):**
+**Forma-base (por frequência na gramática-base):**
 1. "rouba meu [coisa]" (7 de 19): possessivo + convite ao roubo. Promete que é dele e já funcionou.
 2. "[adjetivo] [coisa] fórmula": fórmula do gancho visual, fórmula de design que conta história. "Fórmula" promete partes nomeadas.
 3. Redefinição em dois tempos: "atenção não se ganha. se reconquista." (inverte uma palavra) · "mundo de marca" (sobe um nível).

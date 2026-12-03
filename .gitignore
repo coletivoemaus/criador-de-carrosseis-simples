@@ -1,8 +1,12 @@
-# Acervo de referência (slides do @growithalex): material com direitos autorais de terceiros. Fica só local.
+# Acervo de referência de terceiros: fica só local, nunca no git.
 assets/exemplos/*
 !assets/exemplos/aprovado/
+# Fontes da marca com licença pessoal (Jimmy, Skribblugh, Avera): cada máquina põe os .otf aqui. Helvetica Neue vem da Adobe Fonts.
+assets/fonts/marca/*
+!assets/fonts/marca/LEIA.md
 # lixo
 .DS_Store
 __pycache__/
 node_modules/
+package-lock.json
 build/

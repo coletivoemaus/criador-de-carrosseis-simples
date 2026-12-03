@@ -1,4 +1,4 @@
-# Guia de estilo: referência "Flowpilot" (um estilo que não é o do Alex)
+# Guia de estilo: referência "Flowpilot" (um estilo diferente do padrão-base)
 
 Exemplo real de guia escrito a partir de `scripts/periciar.py` numa referência bem diferente do padrão-base: um carrossel de SaaS claro, com UI desenhada, grotesca pesada + serifa itálica fina, magenta e laranja, cartões brancos de canto macio. Serve de modelo pra qualquer referência que a pessoa mandar. Os números abaixo vieram de `docs/pericia-flow.md`; o que é olho está marcado.
 
@@ -10,7 +10,7 @@ Referência: 7 capturas em `refs/referencia-flowpilot/` (6 fatiadas de um mosaic
 Um carrossel de produto em seis capítulos: problema → produto → o que ele faz (três slides, um por função) → resultado em números → CTA com o "ticket". Cada slide é **um título em duas vozes + uma peça de interface em close** que prova o título. A interface é o argumento; o texto só nomeia. O fundo esquenta do lavanda (problema) ao pêssego (solução): a cor conta a história.
 
 ## 2. Formato
-4:5, 6 slides, estático. O nosso: 1080×1350, 6 a 8 slides, estático (vivo só se pedido).
+4:5, 6 slides, estático. O nosso: 1080×1440, 6 a 8 slides, estático (vivo só se pedido).
 
 ## 3. Paleta (medida)
 | papel | hex medido | o que fazemos |

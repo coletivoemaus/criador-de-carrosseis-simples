@@ -1,0 +1,45 @@
+{
+  "_leia": "Roteiro do carrossel: o mesmo arquivo gera o PSD (node scripts/psd.mjs carrossel.json) e a versão animada (node scripts/animar.mjs carrossel.json). Caminhos relativos a este arquivo. Fontes: chaves de src/kit/fontes-marca.json. [[trecho]] = cor de destaque. \\n = quebra de linha. Slide sem 'textos' = só a foto.",
+  "saida": "resultados/carrossel.psd",
+  "saida_animado": "resultados/animado",
+  "duracao": 6,
+  "slides": [
+    {
+      "foto": "assets/geradas/01.png",
+      "ajuste": "largura",
+      "sombra": { "de": 0.45, "ate": 1, "opacidade": 0.9, "cor": "#0B0B12" },
+      "animar": true,
+      "movimento": "zoom-in",
+      "textos": [
+        { "nome": "Cabeçalho esq",  "texto": "Coletivo Emaús",  "fonte": "helvetica-media", "tamanho": 20, "cor": "#F6EBD2", "x": 64,  "y": 40, "largura": 400, "entrada": "nenhuma" },
+        { "nome": "Cabeçalho meio", "texto": "@coletivo_emaus", "fonte": "helvetica-media", "tamanho": 20, "cor": "#F6EBD2", "x": 340, "y": 40, "largura": 400, "alinhamento": "centro", "entrada": "nenhuma" },
+        { "nome": "Cabeçalho dir",  "texto": "2026 //",         "fonte": "helvetica-media", "tamanho": 20, "cor": "#F6EBD2", "x": 616, "y": 40, "largura": 400, "alinhamento": "direita", "entrada": "nenhuma" },
+        { "nome": "Título", "texto": "Um jovem cheio de energia\ne ao mesmo tempo [[lotado\nde trevas]]. Até que\nalguém chegou.", "fonte": "helvetica-negrito", "tamanho": 72, "cor": "#FFFFFF", "destaque": "#E8B04F", "x": 64, "y": 1000, "largura": 952, "entrelinha": 1.02, "tracking": -25, "entrada": "palavra" }
+      ]
+    },
+    {
+      "foto": "assets/geradas/02.png",
+      "sombra": { "de": 0.55, "opacidade": 0.85 },
+      "textos": [
+        { "nome": "Título", "texto": "Em Gadara vivia um jovem\nque ninguém conseguia segurar.", "fonte": "helvetica-negrito", "tamanho": 60, "cor": "#FFFFFF", "x": 64, "y": 1010, "largura": 952, "entrelinha": 1.04, "tracking": -20 },
+        { "nome": "Corpo", "texto": "Correntes não seguravam. Gente não chegava perto.\nAté o dia em que um barco encostou na praia.", "fonte": "helvetica", "tamanho": 34, "cor": "#E9E2D2", "x": 64, "y": 1170, "largura": 952, "entrelinha": 1.35, "atraso": 0.8 }
+      ]
+    },
+    {
+      "foto": "assets/geradas/03.png",
+      "movimento": "sobe",
+      "sombra": { "de": 0.6, "opacidade": 0.9 },
+      "textos": [
+        { "nome": "Palavra", "texto": "FOGO E GLÓRIA", "fonte": "skribblugh", "tamanho": 150, "cor": "#E8B04F", "x": 64, "y": 1040, "largura": 952, "alinhamento": "centro" },
+        { "nome": "Versículo", "texto": "Toda a Terra será cheia do conhecimento da glória do Senhor.", "fonte": "avera", "tamanho": 54, "cor": "#F6EBD2", "x": 120, "y": 1230, "largura": 840, "alinhamento": "centro", "entrelinha": 1.15 }
+      ]
+    },
+    {
+      "fundo": "#0B1F5C",
+      "textos": [
+        { "nome": "Convite", "texto": "Deixe Jesus se\napresentar a você.", "fonte": "jimmy", "tamanho": 96, "cor": "#F6EBD2", "x": 64, "y": 560, "largura": 952, "entrelinha": 1.05 },
+        { "nome": "Site", "texto": "coletivoemaus.com", "fonte": "helvetica-media", "tamanho": 28, "cor": "#E8B04F", "x": 64, "y": 1300, "largura": 600 }
+      ]
+    }
+  ]
+}

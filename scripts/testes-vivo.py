@@ -10,7 +10,7 @@ DUR = {s['slide']: s['duracao_s'] for s in grade['slides']}
 def img(p): return np.asarray(Image.open(p).convert('RGB')).astype(int)
 def decodifica(mp4, n):
     out = subprocess.run(['ffmpeg', '-v', 'error', '-i', str(mp4), '-vf', f'select=eq(n\\,{n}),scale=in_color_matrix=bt709:in_range=tv,format=rgb24', '-vframes', '1', '-f', 'rawvideo', '-'], capture_output=True).stdout
-    return np.frombuffer(out, np.uint8).reshape(1350, 1080, 3).astype(int)
+    return np.frombuffer(out, np.uint8).reshape(1440, 1080, 3).astype(int)
 def psnr(a, b):
     m = ((a - b) ** 2).mean(); return 99.0 if m == 0 else 10 * np.log10(255 ** 2 / m)
 rel = {}

@@ -1,12 +1,12 @@
 // KIT · motor do carrossel (estático e vivo). Tudo é determinístico: nenhum Math.random, nenhum relógio.
-// Nasceu do projeto "layouts de capa" (out/2026) e do motor do Orbit v2. Expõe window.KIT (apelido window.K).
+// Motor dos slides em HTML (marca Coletivo Emaús, quadro 1080x1440). Expõe window.KIT (apelido window.K).
 (function () {
   const K = (window.KIT = window.K = {});
-  const W = 1080, H = 1350, FPS = 30, BEAT = 0.5;
+  const W = 1080, H = 1440, FPS = 30, BEAT = 0.5;
   Object.assign(K, { W, H, FPS, BEAT });
 
   // ---------- marca (o slide pode sobrescrever com K.marca({...}) antes de montar) ----------
-  K.MARCA = { handle: '@handle', rodapeDir: 'criador · fala ia', cabEsq: 'OUT ©2026', cabMeio: 'NOME', cabDir: 'TÍTULO' };
+  K.MARCA = { handle: '@coletivo_emaus', rodapeDir: 'coletivoemaus.com', cabEsq: 'Coletivo Emaús', cabMeio: '@coletivo_emaus', cabDir: '2026 //' };
   K.marca = (o) => Object.assign(K.MARCA, o || {});
   // cores lidas dos tokens do kit.css (o MARCA.md muda o CSS, o JS acompanha)
   K.cor = (nome) => getComputedStyle(document.documentElement).getPropertyValue('--' + nome).trim();
@@ -108,8 +108,8 @@
   K.rodape = function (q, cor, esq, dir) {
     const a = K.el(q, 'div', 'rodape', esq || K.MARCA.handle);
     const b = K.el(q, 'div', 'rodape', dir || K.MARCA.rodapeDir);
-    K.place(a, { x: 72, base: 1278, color: cor });
-    K.place(b, { x: 676, base: 1278, color: cor }); // alinhado com a coluna da direita, longe do ícone de som
+    K.place(a, { x: 72, base: 1368, color: cor });
+    K.place(b, { x: 676, base: 1368, color: cor }); // alinhado com a coluna da direita, longe do ícone de som
     return [a, b];
   };
   K.cabecalho = function (q, cor, esq, meio, dir) {
@@ -124,8 +124,8 @@
   // Espera fontes e imagens; chama fn (que monta o slide e define window.seek); sinaliza pro render.
   // as famílias vêm dos tokens --alta/--quieta/--mono (kit.css, sobrescritos em marca.css)
   K.fontes = function () {
-    const a = K.cor('alta') || "'Geist'", q = K.cor('quieta') || "'DM Serif'", m = K.cor('mono') || "'Geist Mono'";
-    return [`800 100px ${a}`, `900 100px ${a}`, `700 100px ${a}`, `500 100px ${a}`, `italic 100px ${q}`, `100px ${q}`, `700 100px ${q}`, `500 20px ${m}`];
+    const a = K.cor('alta') || "'Helvetica Emaus'", q = K.cor('quieta') || "'Avera'", m = K.cor('mono') || "'Helvetica Emaus'";
+    return [`700 100px ${a}`, `400 100px ${a}`, `500 100px ${a}`, `300 100px ${a}`, `100px ${q}`, `500 20px ${m}`, `100px 'Jimmy'`, `100px 'Skribblugh'`, `100px 'Avera'`];
   };
   K.pronto = async function (fn, fontes) {
     for (const f of fontes || K.fontes()) { try { await document.fonts.load(f); } catch (e) {} }

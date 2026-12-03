@@ -19,7 +19,7 @@ Seja um diretor de arte exigente, não um autor orgulhoso. Olhe a folha de conta
 | Semelhança com a referência (só quando houver uma) | Cada mecanismo verificável do `docs/guia-de-estilo.md` está presente? Lado a lado com o quadro equivalente dela: mesma família? `comparar-pericia.py` (nossos PNGs × ela): vazio, margem, níveis, razão, ritmo dos fundos, imagem e cores dentro das tolerâncias? Cada REVISAR é um lugar pra olhar, não uma nota automática. |
 
 ## Anti-aislop (o que faz um carrossel parecer "feito por IA")
-- Serifa de revista com paleta "bonitinha" e foto fraca ou genérica (o erro da v1 do Orbit).
+- Serifa de revista com paleta "bonitinha" e foto fraca ou genérica (o erro clássico de "aislop").
 - Degradê linear de tela cheia, brilho em interface, partículas, neon, ciano.
 - Texto em cor de destaque pequeno; mais de uma palavra gigante; três cores de texto.
 - Imagem que serviria pra qualquer tema; mockup flutuando num degradê; pessoa "colada" na cena sem sombra nem camada na frente.
