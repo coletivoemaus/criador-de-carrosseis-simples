@@ -284,13 +284,30 @@ export async function separaTexto(page, tx, FONTES) {
   });
 }
 
-// ---------- lugar automático: o texto vai pro vazio da arte ----------
+// ---------- lugar e tamanho automáticos: o texto vai pro vazio da arte, grande ----------
+export const precisaTamanho = (t) => t.tamanho == null || t.tamanho === 'auto';
 // Texto com "lugar": "auto" (ou "topo" | "meio" | "base", e opcional "lado": "esquerda" | "centro" | "direita"):
 // mede a caixa do texto, varre o slide e escolhe onde há menos detalhe (não cobre rosto, mãos, objeto) e mais contraste
 // pra cor do texto; o alinhamento acompanha o lado escolhido (encostado na esquerda = esquerda, na direita = direita).
 // Textos com x/y fixos e o logo entram como áreas ocupadas.
 export async function posiciona(spec, s, basePng, page, FONTES, destaque, sharp, ocupado = []) {
-  const textos = s.textos || []; if (!textos.some((t) => t.lugar)) return textos;
+  let textos = s.textos || [];
+  // "tamanho": "auto" (ou sem tamanho): a fonte cresce até a linha mais longa ocupar a largura do bloco, como nas referências da casa
+  if (textos.some(precisaTamanho)) {
+    const out = [];
+    for (const t0 of textos) {
+      if (!precisaTamanho(t0)) { out.push(t0); continue; }
+      const larg = t0.largura || (t0.lugar ? 700 : 952);
+      const tx = normaliza(spec, { ...t0, tamanho: 100, x: 0, y: 0, largura: 4000 }, FONTES, destaque);
+      const w = await page.evaluate(async ({ est, html }) => { document.body.innerHTML = ''; const e = document.createElement('div'); e.className = 't'; Object.assign(e.style, est); e.style.transform = 'none'; e.style.whiteSpace = 'pre'; e.style.width = 'auto'; e.innerHTML = html; document.body.appendChild(e); await document.fonts.ready;
+        const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect().width; }, { est: estiloTexto(tx, FONTES), html: htmlTexto(tx) });
+      const tam = Math.max(28, Math.min(t0.tamanho_max || 240, Math.floor((100 * larg * 0.97) / Math.max(1, w))));
+      console.error(`  tamanho "${t0.nome || limpa(t0.texto).slice(0, 20)}": ${tam} px`);
+      out.push({ ...t0, tamanho: tam, largura: larg, tamanho_auto: true });
+    }
+    textos = out;
+  }
+  if (!textos.some((t) => t.lugar)) return textos;
   const G = 8, gw = SW / G, gh = SH / G; // grade de 8 px
   const { data } = await sharp(basePng).resize(gw, gh).greyscale().raw().toBuffer({ resolveWithObject: true });
   const lum = (x, y) => data[y * gw + x] / 255;
@@ -298,6 +315,10 @@ export async function posiciona(spec, s, basePng, page, FONTES, destaque, sharp,
   const I = (f) => { const a = new Float64Array((gw + 1) * (gh + 1)); for (let y = 0; y < gh; y++) for (let x = 0; x < gw; x++) a[(y + 1) * (gw + 1) + x + 1] = f(x, y) + a[y * (gw + 1) + x + 1] + a[(y + 1) * (gw + 1) + x] - a[y * (gw + 1) + x]; return a; };
   const det = I((x, y) => (x + 1 < gw && y + 1 < gh ? Math.abs(lum(x + 1, y) - lum(x, y)) + Math.abs(lum(x, y + 1) - lum(x, y)) : 0));
   const clr = I(lum);
+  // detalhe em blocos de 48 px: o pico dentro da caixa pega rosto/mão mesmo quando a média da caixa é baixa
+  const B = 6, bw = Math.ceil(gw / B), bh = Math.ceil(gh / B), blo = new Float64Array(bw * bh);
+  for (let by = 0; by < bh; by++) for (let bx = 0; bx < bw; bx++) { let t = 0, n = 0; for (let y = by * B; y < Math.min(gh - 1, by * B + B); y++) for (let x = bx * B; x < Math.min(gw - 1, bx * B + B); x++) { t += Math.abs(lum(x + 1, y) - lum(x, y)) + Math.abs(lum(x, y + 1) - lum(x, y)); n++; } blo[by * bw + bx] = n ? t / n : 0; }
+  const pico = (x0, y0, x1, y1) => { let m = 0; for (let by = Math.max(0, Math.floor(y0 / G / B)); by < Math.min(bh, Math.ceil(y1 / G / B)); by++) for (let bx = Math.max(0, Math.floor(x0 / G / B)); bx < Math.min(bw, Math.ceil(x1 / G / B)); bx++) m = Math.max(m, blo[by * bw + bx]); return m; };
   const soma = (a, x0, y0, x1, y1) => { x0 = Math.max(0, Math.floor(x0 / G)); y0 = Math.max(0, Math.floor(y0 / G)); x1 = Math.min(gw, Math.ceil(x1 / G)); y1 = Math.min(gh, Math.ceil(y1 / G)); const n = Math.max(1, (x1 - x0) * (y1 - y0)); return (a[y1 * (gw + 1) + x1] - a[y0 * (gw + 1) + x1] - a[y1 * (gw + 1) + x0] + a[y0 * (gw + 1) + x0]) / n; };
   const caixas = [...ocupado]; const M = 64, out = []; let ultimoLado = null;
   for (const t0 of textos) if (!t0.lugar) caixas.push({ x: t0.x, y: t0.y, w: t0.largura || 936, h: t0.tamanho * (t0.entrelinha || 1.1) * (t0.texto.split('\n').length + 0.5) });
@@ -305,8 +326,10 @@ export async function posiciona(spec, s, basePng, page, FONTES, destaque, sharp,
     if (!t0.lugar) { out.push(t0); continue; }
     const lados = t0.lado ? [t0.lado] : ['esquerda', 'centro', 'direita'];
     let melhor = null;
-    for (const lado of lados) {
-      const tx = normaliza(spec, { ...t0, x: 0, y: 0, alinhamento: lado, largura: t0.largura || 620 }, FONTES, destaque);
+    // texto de tamanho automático pode encolher um pouco (até 85%) se, grande, só couber em cima do sujeito
+    const escalas = t0.tamanho_auto ? [1, 0.85] : [1];
+    for (const esc of escalas) for (const lado of lados) {
+      const tx = normaliza(spec, { ...t0, x: 0, y: 0, alinhamento: lado, largura: Math.round((t0.largura || 620) * esc), tamanho: Math.round(t0.tamanho * esc) }, FONTES, destaque);
       const m = await page.evaluate(async ({ est, html }) => { document.body.innerHTML = ''; const e = document.createElement('div'); e.className = 't'; Object.assign(e.style, est); e.style.transform = 'none'; e.innerHTML = html; document.body.appendChild(e); await document.fonts.ready;
         const r = document.createRange(); r.selectNodeContents(e); const b = r.getBoundingClientRect(); return { w: Math.ceil(b.width), h: Math.ceil(e.getBoundingClientRect().height) }; }, { est: estiloTexto(tx, FONTES), html: htmlTexto(tx) });
       const W = tx.largura, w = Math.min(W, m.w), h = m.h;
@@ -317,18 +340,18 @@ export async function posiciona(spec, s, basePng, page, FONTES, destaque, sharp,
       for (let y = Math.round(faixaY[0]); y + h <= faixaY[1]; y += 16) {
         const pad = 16, d = soma(det, ix - pad, y - pad, ix + w + pad, y + h + pad), L = soma(clr, ix, y, ix + w, y + h);
         const vis = tx.faixa ? 0 : claro === null ? 0.5 - Math.abs(L - 0.5) : claro ? L : 1 - L; // fundo ruim pra ler (a faixa já garante contraste)
-        let sc = d * 6 + vis * 0.8;
+        let sc = d * 6 + pico(ix, y, ix + w, y + h) * 7 + vis * 0.8 + (1 - esc) * 2;
         // o sujeito costuma estar no miolo: cobrir o centro custa um pouco; repetir o lado do texto anterior também (a referência alterna)
         const cx = Math.max(0, Math.min(ix + w, SW * 0.7) - Math.max(ix, SW * 0.3)) / w, cy = Math.max(0, Math.min(y + h, SH * 0.85) - Math.max(y, SH * 0.15)) / h;
         sc += 0.12 * cx * cy + (ultimoLado && ultimoLado !== 'centro' && lado === ultimoLado ? 0.3 : 0); // em cima à esquerda → embaixo à direita (e vice-versa)
         for (const c of caixas) { const ox = Math.max(0, Math.min(ix + w, c.x + c.w) - Math.max(ix, c.x)), oy = Math.max(0, Math.min(y + h, c.y + c.h + 24) - Math.max(y, c.y - 24)); if (ox * oy > 0) sc += 5; }
-        if (!melhor || sc < melhor.sc) melhor = { sc, x: bx, y, lado, W, ix, w, h };
+        if (!melhor || sc < melhor.sc) melhor = { sc, x: bx, y, lado, W, ix, w, h, tam: tx.tamanho };
       }
     }
     if (!melhor) { out.push({ ...t0, x: t0.x ?? M, y: t0.y ?? M }); continue; }
     caixas.push({ x: melhor.ix, y: melhor.y, w: melhor.w, h: melhor.h }); ultimoLado = melhor.lado;
-    out.push({ ...t0, x: melhor.x, y: melhor.y, largura: melhor.W, alinhamento: melhor.lado });
-    console.error(`  lugar "${t0.nome || limpa(t0.texto).slice(0, 20)}": ${melhor.lado}, y=${melhor.y}`);
+    out.push({ ...t0, x: melhor.x, y: melhor.y, largura: melhor.W, alinhamento: melhor.lado, tamanho: melhor.tam });
+    console.error(`  lugar "${t0.nome || limpa(t0.texto).slice(0, 20)}": ${melhor.lado}, y=${melhor.y}, ${melhor.tam} px`);
   }
   return out;
 }
