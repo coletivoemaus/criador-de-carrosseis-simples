@@ -1,0 +1,18 @@
+{
+ "fonte": "skribblugh", "destaque": "auto", "logo": { "usar": false },
+ "saida": "resultados/lockup.psd", "saida_animado": "resultados/lockup-animado",
+ "slides": [
+  { "foto": "assets/geradas/02.png", "sombra": { "de": 0, "ate": 0.45, "opacidade": 0.0 },
+    "textos": [
+     { "nome": "Título", "texto": "A RAIVA PROMETE FORÇA,\nMAS NOS ==[[APRISIONA]]== À PRÓPRIA\n{2.6|VIOLÊNCIA.}", "tamanho": 38, "x": 60, "y": 70, "largura": 960, "alinhamento": "centro", "entrelinha": 1.1 }
+    ] },
+  { "foto": "assets/geradas/01.png", "sombra": { "de": 0.55, "opacidade": 0.9 },
+    "textos": [
+     { "nome": "Texto", "texto": "QUANDO JESUS CHEGOU, __JOÃO O RECONHECEU__\nE O BATIZOU NO RIO JORDÃO.\n{1.5|SUA VIDA __NUNCA FOI__ SOBRE SI MESMO,}\n{1.5|SEMPRE FOI __SOBRE CRISTO.__}", "cor": "auto", "tamanho": 34, "x": 60, "y": 1060, "largura": 960, "alinhamento": "centro", "entrelinha": 1.25 }
+    ] },
+  { "foto": "assets/geradas/03.png", "sombra": { "de": 0.4, "opacidade": 0.85 },
+    "textos": [
+     { "nome": "Lockup", "texto": "TENTAMOS PREENCHER\nCOM [[{1.6|EXCESSOS}]]\nAQUILO QUE\nREVELA UM\n{3|VAZIO}", "separar": "linhas", "ajustes": { "5": { "rotacao": -3 } }, "tamanho": 40, "x": 560, "y": 760, "largura": 480, "alinhamento": "centro", "entrelinha": 1.05 }
+    ] }
+ ]
+}

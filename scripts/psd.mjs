@@ -10,7 +10,7 @@
 // O preview usa as fontes instaladas na máquina ou os arquivos de assets/fonts/marca/;
 // sem elas usa a reserva e avisa. O Photoshop redesenha as camadas de texto ao abrir com a fonte de verdade.
 import fs from 'node:fs'; import path from 'node:path';
-import { SW, SH, pega, lerSpec, carregaFontes, hex, trechos, estiloTexto, htmlTexto, medeLinhas, htmlBandas, caixaBandas, FILTRO_FAIXA, abrePagina, separaTexto, fonteCarregou, DESTAQUE, normaliza, corDestaque, baseSlide, logoNoSlide, escolheLogo, LOGOS } from './carrossel-lib.mjs';
+import { SW, SH, pega, lerSpec, carregaFontes, hex, trechos, estiloTexto, htmlTexto, medeLinhas, medeDecor, htmlDecor, corAuto, limpa, htmlBandas, caixaBandas, FILTRO_FAIXA, abrePagina, separaTexto, fonteCarregou, DESTAQUE, normaliza, corDestaque, baseSlide, logoNoSlide, escolheLogo, LOGOS } from './carrossel-lib.mjs';
 
 const { writePsdBuffer } = pega('ag-psd'); const sharp = pega('sharp'); const { chromium } = pega('playwright');
 const [arqSpec, arqSaida] = process.argv.slice(2);
@@ -42,8 +42,11 @@ async function rasterTexto(tx) {
 }
 // a pincelada atrás das linhas (camada de imagem logo abaixo do texto)
 async function rasterFaixa(tx) {
-  const L = await medeLinhas(page, estiloTexto(tx, FONTES), htmlTexto(tx)); const c = caixaBandas(L, tx);
-  await page.evaluate((h) => { document.body.innerHTML = h; }, `${FILTRO_FAIXA}<div style="position:absolute;left:0;top:0;width:${SW}px;height:${SH}px;filter:url(#pincel)">${htmlBandas(L, tx)}</div>`);
+  const est = estiloTexto(tx, FONTES), html = htmlTexto(tx);
+  const L = await medeLinhas(page, est, html); const dec = /data-[ub]=/.test(html) ? await medeDecor(page, est, html) : [];
+  if (!tx.faixa && !dec.length) return null;
+  const c = caixaBandas(L, { ...tx, tamanho: Math.max(tx.tamanho, ...dec.map((r) => r.fs)) });
+  await page.evaluate((h) => { document.body.innerHTML = h; }, `${FILTRO_FAIXA}<div style="position:absolute;left:0;top:0;width:${SW}px;height:${SH}px;filter:url(#pincel)">${tx.faixa ? htmlBandas(L, tx) : ''}${htmlDecor(dec, tx)}</div>`);
   const x0 = Math.max(0, Math.floor(c.x)), y0 = Math.max(0, Math.floor(c.y)), w = Math.min(SW, Math.ceil(c.x1)) - x0, h = Math.min(SH, Math.ceil(c.y1)) - y0;
   return { png: await page.screenshot({ omitBackground: true, clip: { x: x0, y: y0, width: w, height: h } }), x: x0, y: y0 };
 }
@@ -52,13 +55,15 @@ async function rasterFaixa(tx) {
 function camadaTexto(tx, ras, left) {
   const f = FONTES[tx.fonte]; const partes = trechos(tx.texto).map((p) => ({ ...p, t: p.t.replace(/\r?\n/g, '\r') }));
   const base = { font: { name: f.ps }, fontSize: tx.tamanho, autoLeading: false, leading: Math.round(tx.tamanho * (tx.entrelinha || 1.1) * 100) / 100, tracking: tx.tracking || 0, fillColor: hex(tx.cor) };
+  const estilo = (p) => { let st = p.k === 1 ? base : { ...base, fontSize: Math.round(tx.tamanho * p.k * 10) / 10, leading: Math.round(tx.tamanho * p.k * (tx.entrelinha || 1.1) * 100) / 100 };
+    if (p.d) st = tx.negrito ? { ...st, font: { name: FONTES[tx.negrito].ps } } : { ...st, fillColor: hex(tx.destaque || DESTAQUE) }; return st; };
   return {
-    name: tx.nome || tx.texto.replace(/\[\[|\]\]/g, '').replace(/\s+/g, ' ').slice(0, 40),
+    name: tx.nome || limpa(tx.texto).replace(/\s+/g, ' ').slice(0, 40),
     left: left + ras.x, top: ras.y,
     text: {
       text: partes.map((p) => p.t).join(''), transform: (() => { const r = ((tx.rotacao || 0) * Math.PI) / 180; return [Math.cos(r), Math.sin(r), -Math.sin(r), Math.cos(r), left + tx.x, tx.y]; })(), antiAlias: 'smooth', shapeType: 'box',
       boxBounds: [0, 0, tx.largura || 936, Math.ceil(ras.h + tx.tamanho * 0.6)],
-      style: base, styleRuns: partes.map((p) => ({ length: p.t.length, style: !p.d ? base : tx.negrito ? { ...base, font: { name: FONTES[tx.negrito].ps } } : { ...base, fillColor: hex(tx.destaque || DESTAQUE) } })),
+      style: base, styleRuns: partes.map((p) => ({ length: p.t.length, style: estilo(p) })),
       paragraphStyle: { justification: PS_ALIN[tx.alinhamento || 'esquerda'] },
     },
   };
@@ -73,9 +78,9 @@ for (let i = 0; i < N; i++) {
   for (const p of base.pecas) pasta.children.push({ name: p.nome, left: left + p.x, top: p.y, imageData: await raw(sharp(p.png)) });
   if (s.foto) console.error(`slide ${i + 1}: ${path.basename(s.foto)}`);
   const pecasTexto = [];
-  for (const t0 of s.textos || []) pecasTexto.push(...(await separaTexto(page, normaliza(spec, t0, FONTES, destaque), FONTES)));
-  for (const tx of pecasTexto.filter((q) => q.faixa)) { // faixas primeiro: nenhuma cobre o texto da linha vizinha
-    const fx = await rasterFaixa(tx); pasta.children.push({ name: `Faixa · ${tx.nome || 'texto'}`, left: left + fx.x, top: fx.y, imageData: await raw(sharp(fx.png)) }); comp.push({ input: fx.png, left: fx.x, top: fx.y });
+  for (const t0 of s.textos || []) pecasTexto.push(...(await separaTexto(page, normaliza(spec, t0.cor === 'auto' ? { ...t0, cor: await corAuto(base.png, t0, sharp) } : t0, FONTES, destaque), FONTES)));
+  for (const tx of pecasTexto) { // pinceladas primeiro (faixas, sublinhados): nenhuma cobre o texto vizinho
+    const fx = await rasterFaixa(tx); if (!fx) continue; pasta.children.push({ name: `Pincel · ${tx.nome || 'texto'}`, left: left + fx.x, top: fx.y, imageData: await raw(sharp(fx.png)) }); comp.push({ input: fx.png, left: fx.x, top: fx.y });
   }
   for (const tx of pecasTexto) {
     const ras = await rasterTexto(tx);

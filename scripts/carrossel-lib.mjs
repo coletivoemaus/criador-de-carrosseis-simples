@@ -41,13 +41,32 @@ const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, 
 export const ALIN = { esquerda: 'left', centro: 'center', direita: 'right' };
 export const DESTAQUE = '#E8B04F';
 
-// [[palavra]] vira trecho de destaque: [{t, d}]
-export function trechos(texto) {
-  const out = []; const re = /\[\[(.+?)\]\]/gs; let i = 0, m;
-  while ((m = re.exec(texto))) { if (m.index > i) out.push({ t: texto.slice(i, m.index), d: false }); out.push({ t: m[1], d: true }); i = m.index + m[0].length; }
-  if (i < texto.length) out.push({ t: texto.slice(i), d: false });
-  return out;
+// marcações dentro do texto (podem se aninhar):
+//   [[palavra]] = destaque (cor ou negrito) · {2.2|PALAVRA} = escala (2,2× o tamanho do texto, na mesma caixa e camada)
+//   __palavra__ = sublinhado de pincel · ==palavra== = faixa de pincel só atrás desse trecho
+// devolve [{t, d, k, u, b}]
+const MARCAS = [['[[', ']]', 'd'], ['__', '__', 'u'], ['==', '==', 'b']];
+export function trechos(texto, st = { d: false, k: 1, u: false, b: false }) {
+  const out = []; let i = 0;
+  while (i < texto.length) {
+    let m = null;
+    for (const [a, z, key] of MARCAS) { const j = texto.indexOf(a, i); if (j >= 0 && (!m || j < m.j)) m = { j, a, z, key }; }
+    const re = /\{(\d+(?:[.,]\d+)?)\|/g; re.lastIndex = i; const r = re.exec(texto);
+    if (r && (!m || r.index < m.j)) m = { j: r.index, a: r[0], z: '}', key: 'k', v: parseFloat(r[1].replace(',', '.')) };
+    if (!m) { out.push({ t: texto.slice(i), ...st }); break; }
+    const ini = m.j + m.a.length; let fim;
+    if (m.key === 'k') { let dep = 1; for (fim = ini; fim < texto.length; fim++) { if (texto[fim] === '{') dep++; else if (texto[fim] === '}' && !--dep) break; } if (fim >= texto.length) fim = -1; }
+    else fim = texto.indexOf(m.z, ini);
+    if (fim < 0) { out.push({ t: texto.slice(i), ...st }); break; }
+    if (m.j > i) out.push({ t: texto.slice(i, m.j), ...st });
+    out.push(...trechos(texto.slice(ini, fim), { ...st, [m.key]: m.key === 'k' ? st.k * m.v : true }));
+    i = fim + m.z.length;
+  }
+  return out.filter((p) => p.t);
 }
+export const limpa = (texto) => trechos(texto).map((p) => p.t).join('');
+// remonta a marcação de uma parte (pra separar palavras sem perder o estilo)
+export const marca = (p, t) => { let s = t; if (p.d) s = `[[${s}]]`; if (p.u) s = `__${s}__`; if (p.b) s = `==${s}==`; return s; };
 
 // estilo CSS de um texto do carrossel.json
 export function estiloTexto(tx, FONTES) {
@@ -59,7 +78,28 @@ export function estiloTexto(tx, FONTES) {
   };
 }
 export const estiloDestaque = (tx) => (tx.negrito ? `font-family:'${familia(tx.negrito)}';font-weight:700` : `color:${tx.destaque || DESTAQUE}`);
-export const htmlTexto = (tx) => trechos(tx.texto).map((p) => (p.d ? `<span style="${estiloDestaque(tx)}">${esc(p.t)}</span>` : esc(p.t))).join('');
+export function estiloParte(tx, p) { const st = []; if (p.d) st.push(estiloDestaque(tx)); if (p.k !== 1) st.push(`font-size:${+p.k.toFixed(3)}em`); return st.join(';'); }
+export const atrParte = (p) => (p.u ? ' data-u="1"' : '') + (p.b ? ' data-b="1"' : '');
+export const htmlTexto = (tx) => trechos(tx.texto).map((p) => { const st = estiloParte(tx, p), at = atrParte(p); return st || at ? `<span${at} style="${st}">${esc(p.t)}</span>` : esc(p.t); }).join('');
+
+// sublinhados (__x__) e faixas de trecho (==x==): mede cada pedaço na página e desenha pinceladas
+export async function medeDecor(page, est, html) {
+  return page.evaluate(async ({ est, html }) => {
+    document.body.innerHTML = ''; const e = document.createElement('div'); e.className = 't'; Object.assign(e.style, est); e.style.transform = 'none'; e.innerHTML = html; document.body.appendChild(e);
+    await document.fonts.ready; const out = [];
+    for (const s of e.querySelectorAll('[data-u],[data-b]')) { const fs = parseFloat(getComputedStyle(s).fontSize); for (const r of s.getClientRects()) out.push({ u: !!s.dataset.u, b: !!s.dataset.b, x: r.left, y: r.top, w: r.width, h: r.height, fs }); }
+    return out;
+  }, { est, html });
+}
+export function htmlDecor(dec, tx) {
+  const cb = tx.faixa || tx.faixa_trecho || FAIXA, cu = tx.traco || tx.destaque || DESTAQUE;
+  const b = dec.map((r, i) => {
+    if (r.b) { const h = r.fs * 1.0, e = r.fs * 0.25; return `<div style="position:absolute;left:${(r.x - e).toFixed(1)}px;top:${(r.y + r.h / 2 - h / 2 + r.fs * 0.04).toFixed(1)}px;width:${(r.w + 2 * e).toFixed(1)}px;height:${h.toFixed(1)}px;background:${cb}"></div>`; }
+    const h = Math.max(5, r.fs * 0.11), e = r.fs * 0.12, rot = [-1.2, 0.8, -0.5][i % 3];
+    return `<div style="position:absolute;left:${(r.x - e).toFixed(1)}px;top:${(r.y + r.h * 0.86).toFixed(1)}px;width:${(r.w + 2 * e).toFixed(1)}px;height:${h.toFixed(1)}px;background:${cu};transform:rotate(${rot}deg)"></div>`;
+  }).join('');
+  return tx.rotacao ? `<div style="position:absolute;left:0;top:0;width:100%;height:100%;transform-origin:${tx.x}px ${tx.y}px;transform:rotate(${tx.rotacao}deg)">${b}</div>` : b;
+}
 
 // página em branco transparente 1080x1440 com as fontes da marca
 export async function abrePagina(chromium, cssFontes) {
@@ -101,6 +141,13 @@ export function corTexto(c) {
   return lum > 0.6 ? '#FFFFFF' : c;
 }
 // normaliza um texto do carrossel.json: fonte do carrossel, cor, destaque
+// "cor": "auto" → preto ou branco pelo fundo embaixo da caixa do texto (texto escuro no pergaminho claro, branco no escuro)
+export async function corAuto(basePng, tx, sharp) {
+  const x = Math.max(0, Math.min(SW - 2, tx.x)), y = Math.max(0, Math.min(SH - 2, tx.y)); const w = Math.max(2, Math.min(SW - x, tx.largura || 936)), h = Math.max(2, Math.min(SH - y, Math.round(tx.tamanho * 2.5)));
+  const { data } = await sharp(basePng).extract({ left: x, top: y, width: w, height: h }).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+  let s = 0; for (let i = 0; i < data.length; i += 3) s += 0.2126 * data[i] + 0.7152 * data[i + 1] + 0.0722 * data[i + 2];
+  return s / (data.length / 3) / 255 > 0.55 ? '#141110' : '#FFFFFF';
+}
 // faixa: pincelada atrás de cada linha (o título manuscrito sobre a faixa vermelha). Na faixa, o texto sai na cor de destaque.
 export const FAIXA = '#6B1111';
 export function normaliza(spec, tx, FONTES, destaque) {
@@ -220,19 +267,19 @@ export async function separaTexto(page, tx, FONTES) {
     const sp = [];
     for (const p of partes) for (const tok of p.t.split(/(\s+)/)) {
       if (!tok) continue; if (/^\s+$/.test(tok)) { e.appendChild(document.createTextNode(tok)); continue; }
-      const s = document.createElement('span'); s.textContent = tok; e.appendChild(s); sp.push({ s, d: p.d });
+      const s = document.createElement('span'); s.textContent = tok; if (p.k !== 1) s.style.fontSize = p.k + 'em'; e.appendChild(s); sp.push({ s, p });
     }
     await document.fonts.ready;
-    const out = sp.map(({ s, d }) => { const r = s.getBoundingClientRect(); return { t: s.textContent, d, x: r.left, cy: r.top + r.height / 2, w: r.width }; });
+    const out = sp.map(({ s, p }) => { const r = s.getBoundingClientRect(); return { t: s.textContent, p, x: r.left, cy: r.top + r.height / 2, w: r.width }; });
     if (modo !== 'linhas') return out;
-    const L = []; for (const o of out) { const l = L.find((q) => Math.abs(q.cy - o.cy) < 4); if (l && l.d === o.d) { l.t += ' ' + o.t; l.w = o.x + o.w - l.x; } else L.push({ ...o }); }
+    const L = []; for (const o of out) { const l = L.find((q) => Math.abs(q.cy - o.cy) < 4); if (l && JSON.stringify(l.p) === JSON.stringify(o.p)) { l.t += ' ' + o.t; l.w = o.x + o.w - l.x; } else L.push({ ...o }); }
     return L;
   }, { est: estiloTexto(tx, FONTES), partes: trechos(tx.texto), modo: tx.separar });
-  const lh = tx.tamanho * (tx.entrelinha || 1.1); const aj = tx.ajustes || {};
+  const aj = tx.ajustes || {};
   return pecas.map((p, i) => {
-    const a = aj[String(i + 1)] || aj[p.t] || {};
-    return { ...tx, separar: null, alinhamento: 'esquerda', nome: `${tx.nome || 'Texto'} · ${p.t}`, texto: p.d ? `[[${p.t}]]` : p.t,
-      x: Math.round(p.x + (a.dx || 0)), y: Math.round(p.cy - lh / 2 + (a.dy || 0)), largura: Math.ceil(p.w * ((a.tamanho || tx.tamanho) / tx.tamanho)) + tx.tamanho,
-      tamanho: a.tamanho || tx.tamanho, rotacao: a.rotacao ?? tx.rotacao, ordem: i };
+    const a = aj[String(i + 1)] || aj[p.t] || {}; const tam0 = Math.round(tx.tamanho * p.p.k), tam = a.tamanho || tam0;
+    return { ...tx, separar: null, alinhamento: 'esquerda', nome: `${tx.nome || 'Texto'} · ${p.t}`, texto: marca(p.p, p.t), tamanho: tam,
+      x: Math.round(p.x + (a.dx || 0)), y: Math.round(p.cy - (tam0 * (tx.entrelinha || 1.1)) / 2 + (a.dy || 0)), largura: Math.ceil(p.w * (tam / tam0)) + tam,
+      rotacao: a.rotacao ?? tx.rotacao, ordem: i };
   });
 }

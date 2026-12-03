@@ -16,7 +16,7 @@
 //     · "video": "assets/geradas/01.mp4" (clipe do Higgsfield no lugar da foto)
 // Mesmas regras do PSD: uma fonte no carrossel, texto claro em branco puro, destaque auto, logo pelo contraste.
 import fs from 'node:fs'; import path from 'node:path'; import { spawnSync } from 'node:child_process';
-import { SW, SH, SKILL, pega, lerSpec, carregaFontes, trechos, estiloTexto, htmlTexto, medeLinhas, htmlBandas, FILTRO_FAIXA, abrePagina, separaTexto, estiloDestaque, normaliza, corDestaque, baseSlide, logoNoSlide, escolheLogo, LOGOS, familia } from './carrossel-lib.mjs';
+import { SW, SH, SKILL, pega, lerSpec, carregaFontes, trechos, estiloTexto, htmlTexto, medeLinhas, medeDecor, htmlDecor, corAuto, limpa, estiloParte, htmlBandas, FILTRO_FAIXA, abrePagina, separaTexto, estiloDestaque, normaliza, corDestaque, baseSlide, logoNoSlide, escolheLogo, LOGOS, familia } from './carrossel-lib.mjs';
 
 const sharp = pega('sharp');
 const args = process.argv.slice(2); const arqSpec = args.find((a) => !a.startsWith('--') && a.endsWith('.json'));
@@ -48,7 +48,7 @@ if (!GSAP) { try { GSAP = require_.resolve('gsap/dist/gsap.min.js'); } catch { c
 function modo(tx) {
   const e = tx.entrada || 'auto';
   if (e === 'sobe') return 'linha'; if (e !== 'auto') return e;
-  const len = tx.texto.replace(/\[\[|\]\]/g, '').length;
+  const len = limpa(tx.texto).length;
   if (tx.tamanho >= 100 && len <= 30) return 'letra';
   if (tx.tamanho <= 24) return 'aparece';
   if (tx.tamanho >= 48) return 'palavra';
@@ -61,9 +61,9 @@ function htmlAnimavel(tx, m) {
     for (const tok of p.t.split(/(\s+)/)) {
       if (!tok) continue;
       if (/^\s+$/.test(tok)) { h += esc(tok); continue; }
-      const cls = p.d ? ' d' : ''; const sd = p.d && tx.negrito ? ` style="${estiloDestaque(tx)}"` : '';
+      const cls = p.d ? ' d' : ''; const ep = estiloParte(tx, p); const sd = ep ? ` style="${ep}"` : '';
       if (m === 'letra') { h += `<span class="w${cls}"${sd}>` + [...tok].map((c) => (nc++, `<span class="c">${esc(c)}</span>`)).join('') + '</span>'; nw++; }
-      else if (m === 'linha') { h += `<span class="m"><span class="w i${cls}"${sd}>${esc(tok)}</span></span>`; nw++; }
+      else if (m === 'linha') { h += `<span class="m"${sd}><span class="w i${cls}">${esc(tok)}</span></span>`; nw++; }
       else { h += `<span class="w${cls}"${sd}>${esc(tok)}</span>`; nw++; }
     }
   }
@@ -97,9 +97,10 @@ async function compSlide(i, destaque) {
   // textos
   const fontesUsadas = new Set(); let cursor = 0.35, fimTexto = 0.35; let k = 0;
   for (const t0 of s.textos || []) {
-    const tx0 = normaliza(spec, t0, FONTES, destaque);
+    const tx0 = normaliza(spec, t0.cor === 'auto' ? { ...t0, cor: await corAuto(base.png, t0, sharp) } : t0, FONTES, destaque);
     let tFaixa = 0; const base0 = cursor + (t0.atraso || 0);
-    if (tx0.faixa || tx0.separar) { if (!pagina) pagina = await abrePagina(chromium, cssFontes); }
+    const temDecor = trechos(tx0.texto).some((p) => p.u || p.b);
+    if (tx0.faixa || tx0.separar || temDecor) { if (!pagina) pagina = await abrePagina(chromium, cssFontes); }
     const grupo = tx0.separar ? await separaTexto(pagina.page, tx0, FONTES) : [tx0];
     if (tx0.faixa) { // pincelada por linha (ou por peça separada): cada faixa "pinta" da esquerda pra direita antes do texto chegar
       const fid = `f${k}`; let bandas = '', nb = 0;
@@ -107,6 +108,12 @@ async function compSlide(i, destaque) {
       camadas.push(`<div id="${fid}" class="faixa">${bandas}</div>`);
       tl.push(`tl.fromTo('#${fid} .b',{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0 0% 0 0)',duration:.32,ease:'power3.inOut',stagger:.08},${base0});`);
       tFaixa = 0.2 + 0.08 * (nb - 1);
+    }
+    if (temDecor) { // sublinhados e faixas de trecho: pintam logo depois das palavras chegarem
+      const gid = `g${k}`; let dec = '';
+      for (const p of grupo) dec += htmlDecor(await medeDecor(pagina.page, estiloTexto(p, FONTES), htmlTexto(p)), p).replace(/<div style="position:absolute;left:(?!0;)/g, '<div class="b" style="position:absolute;left:');
+      camadas.push(`<div id="${gid}" class="faixa">${dec}</div>`);
+      tl.push(`tl.fromTo('#${gid} .b',{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0 0% 0 0)',duration:.28,ease:'power3.inOut',stagger:.1},${(base0 + tFaixa + 0.35).toFixed(2)});`);
     }
     let fimGrupo = 0; const sep = grupo.length > 1;
     for (const tx of grupo) {
