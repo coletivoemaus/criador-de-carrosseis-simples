@@ -10,7 +10,7 @@
 // O preview usa as fontes instaladas na máquina ou os arquivos de assets/fonts/marca/;
 // sem elas usa a reserva e avisa. O Photoshop redesenha as camadas de texto ao abrir com a fonte de verdade.
 import fs from 'node:fs'; import path from 'node:path';
-import { SW, SH, pega, lerSpec, carregaFontes, hex, trechos, estiloTexto, htmlTexto, medeLinhas, medeDecor, htmlDecor, corAuto, limpa, htmlBandas, caixaBandas, FILTRO_FAIXA, abrePagina, separaTexto, fonteCarregou, DESTAQUE, normaliza, corDestaque, baseSlide, logoNoSlide, escolheLogo, LOGOS } from './carrossel-lib.mjs';
+import { SW, SH, pega, lerSpec, carregaFontes, hex, trechos, estiloTexto, htmlTexto, medeLinhas, medeDecor, htmlDecor, corAuto, limpa, htmlBandas, caixaBandas, FILTRO_FAIXA, abrePagina, separaTexto, posiciona, fonteCarregou, DESTAQUE, normaliza, corDestaque, baseSlide, logoNoSlide, escolheLogo, LOGOS } from './carrossel-lib.mjs';
 
 const { writePsdBuffer } = pega('ag-psd'); const sharp = pega('sharp'); const { chromium } = pega('playwright');
 const [arqSpec, arqSaida] = process.argv.slice(2);
@@ -78,7 +78,8 @@ for (let i = 0; i < N; i++) {
   for (const p of base.pecas) pasta.children.push({ name: p.nome, left: left + p.x, top: p.y, imageData: await raw(sharp(p.png)) });
   if (s.foto) console.error(`slide ${i + 1}: ${path.basename(s.foto)}`);
   const pecasTexto = [];
-  for (const t0 of s.textos || []) pecasTexto.push(...(await separaTexto(page, normaliza(spec, t0.cor === 'auto' ? { ...t0, cor: await corAuto(base.png, t0, sharp) } : t0, FONTES, destaque), FONTES)));
+  const lg0 = logoNoSlide(spec, i + 1); const textos = await posiciona(spec, s, base.png, page, FONTES, destaque, sharp, lg0 ? [{ x: lg0.x, y: lg0.y, w: lg0.t, h: lg0.t }] : []);
+  for (const t0 of textos) pecasTexto.push(...(await separaTexto(page, normaliza(spec, t0.cor === 'auto' ? { ...t0, cor: await corAuto(base.png, t0, sharp) } : t0, FONTES, destaque), FONTES)));
   for (const tx of pecasTexto) { // pinceladas primeiro (faixas, sublinhados): nenhuma cobre o texto vizinho
     const fx = await rasterFaixa(tx); if (!fx) continue; pasta.children.push({ name: `Pincel · ${tx.nome || 'texto'}`, left: left + fx.x, top: fx.y, imageData: await raw(sharp(fx.png)) }); comp.push({ input: fx.png, left: fx.x, top: fx.y });
   }

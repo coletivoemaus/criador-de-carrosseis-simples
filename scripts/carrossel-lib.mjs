@@ -283,3 +283,52 @@ export async function separaTexto(page, tx, FONTES) {
       rotacao: a.rotacao ?? tx.rotacao, ordem: i };
   });
 }
+
+// ---------- lugar automático: o texto vai pro vazio da arte ----------
+// Texto com "lugar": "auto" (ou "topo" | "meio" | "base", e opcional "lado": "esquerda" | "centro" | "direita"):
+// mede a caixa do texto, varre o slide e escolhe onde há menos detalhe (não cobre rosto, mãos, objeto) e mais contraste
+// pra cor do texto; o alinhamento acompanha o lado escolhido (encostado na esquerda = esquerda, na direita = direita).
+// Textos com x/y fixos e o logo entram como áreas ocupadas.
+export async function posiciona(spec, s, basePng, page, FONTES, destaque, sharp, ocupado = []) {
+  const textos = s.textos || []; if (!textos.some((t) => t.lugar)) return textos;
+  const G = 8, gw = SW / G, gh = SH / G; // grade de 8 px
+  const { data } = await sharp(basePng).resize(gw, gh).greyscale().raw().toBuffer({ resolveWithObject: true });
+  const lum = (x, y) => data[y * gw + x] / 255;
+  // detalhe = gradiente local; integral pra somar caixas rápido
+  const I = (f) => { const a = new Float64Array((gw + 1) * (gh + 1)); for (let y = 0; y < gh; y++) for (let x = 0; x < gw; x++) a[(y + 1) * (gw + 1) + x + 1] = f(x, y) + a[y * (gw + 1) + x + 1] + a[(y + 1) * (gw + 1) + x] - a[y * (gw + 1) + x]; return a; };
+  const det = I((x, y) => (x + 1 < gw && y + 1 < gh ? Math.abs(lum(x + 1, y) - lum(x, y)) + Math.abs(lum(x, y + 1) - lum(x, y)) : 0));
+  const clr = I(lum);
+  const soma = (a, x0, y0, x1, y1) => { x0 = Math.max(0, Math.floor(x0 / G)); y0 = Math.max(0, Math.floor(y0 / G)); x1 = Math.min(gw, Math.ceil(x1 / G)); y1 = Math.min(gh, Math.ceil(y1 / G)); const n = Math.max(1, (x1 - x0) * (y1 - y0)); return (a[y1 * (gw + 1) + x1] - a[y0 * (gw + 1) + x1] - a[y1 * (gw + 1) + x0] + a[y0 * (gw + 1) + x0]) / n; };
+  const caixas = [...ocupado]; const M = 64, out = []; let ultimoLado = null;
+  for (const t0 of textos) if (!t0.lugar) caixas.push({ x: t0.x, y: t0.y, w: t0.largura || 936, h: t0.tamanho * (t0.entrelinha || 1.1) * (t0.texto.split('\n').length + 0.5) });
+  for (const t0 of textos) {
+    if (!t0.lugar) { out.push(t0); continue; }
+    const lados = t0.lado ? [t0.lado] : ['esquerda', 'centro', 'direita'];
+    let melhor = null;
+    for (const lado of lados) {
+      const tx = normaliza(spec, { ...t0, x: 0, y: 0, alinhamento: lado, largura: t0.largura || 620 }, FONTES, destaque);
+      const m = await page.evaluate(async ({ est, html }) => { document.body.innerHTML = ''; const e = document.createElement('div'); e.className = 't'; Object.assign(e.style, est); e.style.transform = 'none'; e.innerHTML = html; document.body.appendChild(e); await document.fonts.ready;
+        const r = document.createRange(); r.selectNodeContents(e); const b = r.getBoundingClientRect(); return { w: Math.ceil(b.width), h: Math.ceil(e.getBoundingClientRect().height) }; }, { est: estiloTexto(tx, FONTES), html: htmlTexto(tx) });
+      const W = tx.largura, w = Math.min(W, m.w), h = m.h;
+      const bx = lado === 'esquerda' ? M : lado === 'direita' ? SW - M - W : Math.round((SW - W) / 2);
+      const ix = lado === 'esquerda' ? bx : lado === 'direita' ? bx + W - w : bx + (W - w) / 2; // onde a tinta fica de fato
+      const faixaY = { topo: [M, SH * 0.42], meio: [SH * 0.25, SH * 0.75], base: [SH * 0.5, SH - M - 40] }[t0.lugar] || [M, SH - M - 40];
+      const claro = t0.cor === 'auto' ? null : (hex(tx.cor).r + hex(tx.cor).g + hex(tx.cor).b) / 765 > 0.5;
+      for (let y = Math.round(faixaY[0]); y + h <= faixaY[1]; y += 16) {
+        const pad = 16, d = soma(det, ix - pad, y - pad, ix + w + pad, y + h + pad), L = soma(clr, ix, y, ix + w, y + h);
+        const vis = tx.faixa ? 0 : claro === null ? 0.5 - Math.abs(L - 0.5) : claro ? L : 1 - L; // fundo ruim pra ler (a faixa já garante contraste)
+        let sc = d * 6 + vis * 0.8;
+        // o sujeito costuma estar no miolo: cobrir o centro custa um pouco; repetir o lado do texto anterior também (a referência alterna)
+        const cx = Math.max(0, Math.min(ix + w, SW * 0.7) - Math.max(ix, SW * 0.3)) / w, cy = Math.max(0, Math.min(y + h, SH * 0.85) - Math.max(y, SH * 0.15)) / h;
+        sc += 0.12 * cx * cy + (ultimoLado === lado ? 0.05 : 0);
+        for (const c of caixas) { const ox = Math.max(0, Math.min(ix + w, c.x + c.w) - Math.max(ix, c.x)), oy = Math.max(0, Math.min(y + h, c.y + c.h + 24) - Math.max(y, c.y - 24)); if (ox * oy > 0) sc += 5; }
+        if (!melhor || sc < melhor.sc) melhor = { sc, x: bx, y, lado, W, ix, w, h };
+      }
+    }
+    if (!melhor) { out.push({ ...t0, x: t0.x ?? M, y: t0.y ?? M }); continue; }
+    caixas.push({ x: melhor.ix, y: melhor.y, w: melhor.w, h: melhor.h }); ultimoLado = melhor.lado;
+    out.push({ ...t0, x: melhor.x, y: melhor.y, largura: melhor.W, alinhamento: melhor.lado });
+    console.error(`  lugar "${t0.nome || limpa(t0.texto).slice(0, 20)}": ${melhor.lado}, y=${melhor.y}`);
+  }
+  return out;
+}
