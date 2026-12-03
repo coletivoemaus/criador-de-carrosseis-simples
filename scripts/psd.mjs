@@ -109,7 +109,7 @@ const psd = {
 fs.mkdirSync(path.dirname(saida), { recursive: true });
 fs.writeFileSync(saida, Buffer.from(writePsdBuffer(psd, { invalidateTextLayers: true, noBackground: true, psb: W > 30000 })));
 const prev = saida.replace(/\.ps[db]$/i, '') + '_preview.jpg';
-await sharp(composto).resize(Math.round(W / 4), Math.round(H / 4)).jpeg({ quality: 85 }).toFile(prev);
+await sharp(composto).resize(Math.round(W / 2), Math.round(H / 2)).jpeg({ quality: 85 }).toFile(prev);
 console.log('ok', saida, `${W}x${H}`, `${N} slides`, `${filhos.reduce((a, p) => a + p.children.length, 0)} camadas`);
 console.log('preview', prev);
 if (W > 30000) console.log('aviso: passou de 30000 px de largura (mais de 27 slides): o Photoshop exige PSB; salvo no formato grande');

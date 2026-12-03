@@ -1,0 +1,267 @@
+{
+ "_leia": "Exemplo dos 4 detalhes de composição (references/11): 1) bloco que abraça a silhueta, 2) lockup que fecha a largura, 3) sublinhado no trecho-chave, 4) faixas de pincel nos vazios. Cada linha é um texto próprio com x/y/tamanho desenhados olhando a arte. As artes não vão pro git: ponha-as em assets/geradas/ (01-moedas.png, 02-coroa.png, 03-batismo.png, 04-cajado.png; estão na pasta do projeto estilo-4-detalhes/artes).",
+ "fonte": "skribblugh",
+ "destaque": "#B3161B",
+ "faixa_cor": "#A3161A",
+ "saida": "../../resultados/carrossel-4-detalhes.psd",
+ "slides": [
+  {
+   "foto": "../geradas/01-moedas.png",
+   "textos": [
+    {
+     "nome": "AGARRAMOS",
+     "texto": "AGARRAMOS",
+     "tamanho": 104,
+     "x": 485,
+     "y": 55,
+     "largura": 560,
+     "alinhamento": "direita",
+     "entrelinha": 1.0
+    },
+    {
+     "nome": "COM FORÇA",
+     "texto": "COM FORÇA",
+     "tamanho": 64,
+     "x": 545,
+     "y": 172,
+     "largura": 500,
+     "alinhamento": "direita",
+     "faixa": true,
+     "cor": "#FFFFFF"
+    },
+    {
+     "nome": "AQUILO QUE",
+     "texto": "AQUILO QUE",
+     "tamanho": 64,
+     "x": 545,
+     "y": 250,
+     "largura": 500,
+     "alinhamento": "direita"
+    },
+    {
+     "nome": "PROMETE",
+     "texto": "PROMETE",
+     "tamanho": 112,
+     "x": 545,
+     "y": 312,
+     "largura": 500,
+     "alinhamento": "direita",
+     "entrelinha": 1.0
+    },
+    {
+     "nome": "PAZ",
+     "texto": "PAZ",
+     "tamanho": 420,
+     "x": 525,
+     "y": 375,
+     "largura": 520,
+     "alinhamento": "direita",
+     "entrelinha": 0.95
+    },
+    {
+     "nome": "MAS SÓ NOS",
+     "texto": "MAS SÓ NOS",
+     "tamanho": 60,
+     "x": 585,
+     "y": 742,
+     "largura": 460,
+     "alinhamento": "direita",
+     "faixa": true,
+     "cor": "#FFFFFF"
+    },
+    {
+     "nome": "PRENDE",
+     "texto": "PRENDE",
+     "tamanho": 220,
+     "x": 485,
+     "y": 790,
+     "largura": 560,
+     "alinhamento": "direita",
+     "entrelinha": 1.0
+    },
+    {
+     "nome": "MAIS",
+     "texto": "MAIS.",
+     "tamanho": 200,
+     "x": 625,
+     "y": 1015,
+     "largura": 420,
+     "alinhamento": "direita",
+     "entrelinha": 1.0
+    }
+   ]
+  },
+  {
+   "foto": "../geradas/02-coroa.png",
+   "textos": [
+    {
+     "nome": "QUANTO MAIS QUEREMOS",
+     "texto": "QUANTO MAIS QUEREMOS",
+     "tamanho": 122,
+     "x": 20,
+     "y": 1098,
+     "largura": 1040,
+     "alinhamento": "centro",
+     "cor": "#141110"
+    },
+    {
+     "nome": "REINAR",
+     "texto": "REINAR",
+     "tamanho": 162,
+     "x": 24,
+     "y": 1222,
+     "largura": 360,
+     "alinhamento": "esquerda",
+     "cor": "#141110"
+    },
+    {
+     "nome": "MAIS NOS",
+     "texto": "MAIS NOS",
+     "tamanho": 46,
+     "x": 330,
+     "y": 1240,
+     "largura": 230,
+     "alinhamento": "centro",
+     "cor": "#141110"
+    },
+    {
+     "nome": "TORNAMOS",
+     "texto": "TORNAMOS",
+     "tamanho": 48,
+     "x": 330,
+     "y": 1300,
+     "largura": 230,
+     "alinhamento": "centro",
+     "faixa": true,
+     "cor": "#FFFFFF"
+    },
+    {
+     "nome": "ESCRAVOS",
+     "texto": "ESCRAVOS.",
+     "tamanho": 162,
+     "x": 500,
+     "y": 1222,
+     "largura": 550,
+     "alinhamento": "direita",
+     "cor": "#141110"
+    }
+   ]
+  },
+  {
+   "foto": "../geradas/03-batismo.png",
+   "textos": [
+    {
+     "nome": "Linha 1",
+     "texto": "JOÃO NÃO QUERIA __UM TRONO__,",
+     "tamanho": 54,
+     "x": 40,
+     "y": 120,
+     "largura": 1000,
+     "alinhamento": "centro",
+     "cor": "#141110"
+    },
+    {
+     "nome": "Linha 2",
+     "texto": "NEM SEGUIDORES, NEM APLAUSOS.",
+     "tamanho": 54,
+     "x": 40,
+     "y": 192,
+     "largura": 1000,
+     "alinhamento": "centro",
+     "cor": "#141110"
+    },
+    {
+     "nome": "Linha 3",
+     "texto": "ELE SÓ QUERIA QUE O MUNDO",
+     "tamanho": 82,
+     "x": 40,
+     "y": 290,
+     "largura": 1000,
+     "alinhamento": "centro",
+     "cor": "#141110"
+    },
+    {
+     "nome": "Linha 4",
+     "texto": "CONHECESSE __JESUS.__",
+     "tamanho": 136,
+     "x": 40,
+     "y": 385,
+     "largura": 1000,
+     "alinhamento": "centro",
+     "cor": "#141110"
+    }
+   ]
+  },
+  {
+   "foto": "../geradas/04-cajado.png",
+   "textos": [
+    {
+     "nome": "Topo 1",
+     "texto": "UM CAJADO,",
+     "tamanho": 64,
+     "x": 64,
+     "y": 70,
+     "largura": 640,
+     "alinhamento": "esquerda",
+     "faixa": "#141110",
+     "cor": "#FFFFFF"
+    },
+    {
+     "nome": "Topo 2",
+     "texto": "UM ODRE DE COURO,",
+     "tamanho": 64,
+     "x": 64,
+     "y": 152,
+     "largura": 640,
+     "alinhamento": "esquerda",
+     "faixa": "#141110",
+     "cor": "#FFFFFF"
+    },
+    {
+     "nome": "Topo 3",
+     "texto": "UMA LAMPARINA.",
+     "tamanho": 64,
+     "x": 64,
+     "y": 234,
+     "largura": 640,
+     "alinhamento": "esquerda",
+     "faixa": "#141110",
+     "cor": "#FFFFFF"
+    },
+    {
+     "nome": "Base 1",
+     "texto": "NADA MAIS ERA PRECISO",
+     "tamanho": 60,
+     "x": 400,
+     "y": 1070,
+     "largura": 630,
+     "alinhamento": "direita",
+     "faixa": true,
+     "cor": "#FFFFFF"
+    },
+    {
+     "nome": "Base 2",
+     "texto": "PARA PREPARAR",
+     "tamanho": 60,
+     "x": 400,
+     "y": 1146,
+     "largura": 630,
+     "alinhamento": "direita",
+     "faixa": true,
+     "cor": "#FFFFFF"
+    },
+    {
+     "nome": "Base 3",
+     "texto": "O CAMINHO DO MESSIAS.",
+     "tamanho": 60,
+     "x": 400,
+     "y": 1222,
+     "largura": 630,
+     "alinhamento": "direita",
+     "faixa": true,
+     "cor": "#FFFFFF"
+    }
+   ]
+  }
+ ]
+}
