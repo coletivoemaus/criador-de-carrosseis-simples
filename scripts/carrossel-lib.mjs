@@ -320,7 +320,7 @@ export async function posiciona(spec, s, basePng, page, FONTES, destaque, sharp,
         let sc = d * 6 + vis * 0.8;
         // o sujeito costuma estar no miolo: cobrir o centro custa um pouco; repetir o lado do texto anterior também (a referência alterna)
         const cx = Math.max(0, Math.min(ix + w, SW * 0.7) - Math.max(ix, SW * 0.3)) / w, cy = Math.max(0, Math.min(y + h, SH * 0.85) - Math.max(y, SH * 0.15)) / h;
-        sc += 0.12 * cx * cy + (ultimoLado === lado ? 0.05 : 0);
+        sc += 0.12 * cx * cy + (ultimoLado && ultimoLado !== 'centro' && lado === ultimoLado ? 0.3 : 0); // em cima à esquerda → embaixo à direita (e vice-versa)
         for (const c of caixas) { const ox = Math.max(0, Math.min(ix + w, c.x + c.w) - Math.max(ix, c.x)), oy = Math.max(0, Math.min(y + h, c.y + c.h + 24) - Math.max(y, c.y - 24)); if (ox * oy > 0) sc += 5; }
         if (!melhor || sc < melhor.sc) melhor = { sc, x: bx, y, lado, W, ix, w, h };
       }
