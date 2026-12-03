@@ -96,7 +96,7 @@ export function htmlDecor(dec, tx) {
   const b = dec.map((r, i) => {
     if (r.b) { const h = r.fs * 1.0, e = r.fs * 0.25; return `<div style="position:absolute;left:${(r.x - e).toFixed(1)}px;top:${(r.y + r.h / 2 - h / 2 + r.fs * 0.04).toFixed(1)}px;width:${(r.w + 2 * e).toFixed(1)}px;height:${h.toFixed(1)}px;background:${cb}"></div>`; }
     const h = Math.max(5, r.fs * 0.11), e = r.fs * 0.12, rot = [-1.2, 0.8, -0.5][i % 3];
-    return `<div style="position:absolute;left:${(r.x - e).toFixed(1)}px;top:${(r.y + r.h * 0.86).toFixed(1)}px;width:${(r.w + 2 * e).toFixed(1)}px;height:${h.toFixed(1)}px;background:${cu};transform:rotate(${rot}deg)"></div>`;
+    return `<div style="position:absolute;left:${(r.x - e).toFixed(1)}px;top:${(r.y + r.h * (tx.traco_y ?? 0.86)).toFixed(1)}px;width:${(r.w + 2 * e).toFixed(1)}px;height:${h.toFixed(1)}px;background:${cu};transform:rotate(${rot}deg)"></div>`;
   }).join('');
   return tx.rotacao ? `<div style="position:absolute;left:0;top:0;width:100%;height:100%;transform-origin:${tx.x}px ${tx.y}px;transform:rotate(${tx.rotacao}deg)">${b}</div>` : b;
 }
