@@ -14,16 +14,16 @@
      "nome": "Título",
      "texto": "A RAIVA PROMETE FORÇA,\nMAS NOS ==[[APRISIONA]]==\n{2.4|VIOLÊNCIA.}",
      "lugar": "auto",
-     "largura": 660,
-     "tamanho": "auto",
+     "largura": 520,
+     "tamanho": 40,
      "entrelinha": 1.05
     },
     {
      "nome": "Aparte",
      "texto": "O QUE É QUE SE PERDE,\nMAS SE __GANHA?__",
      "lugar": "base",
-     "largura": 400,
-     "tamanho": "auto"
+     "largura": 360,
+     "tamanho": 30
     }
    ]
   },
@@ -34,8 +34,8 @@
      "nome": "Lockup",
      "texto": "TENTAMOS PREENCHER\nCOM [[{1.6|EXCESSOS}]]\nAQUILO QUE\n{2.8|VAZIO}",
      "lugar": "auto",
-     "largura": 560,
-     "tamanho": "auto",
+     "largura": 460,
+     "tamanho": 40,
      "entrelinha": 1.02
     }
    ]
@@ -48,8 +48,8 @@
      "texto": "TEM BATALHA\nQUE NÃO SE VENCE",
      "faixa": true,
      "lugar": "topo",
-     "largura": 640,
-     "tamanho": "auto",
+     "largura": 560,
+     "tamanho": 56,
      "entrelinha": 1.2
     },
     {
@@ -57,8 +57,8 @@
      "texto": "NA FORÇA\nDO BRAÇO.",
      "faixa": true,
      "lugar": "base",
-     "largura": 460,
-     "tamanho": "auto",
+     "largura": 400,
+     "tamanho": 56,
      "entrelinha": 1.2
     }
    ]

@@ -16,7 +16,7 @@
 //     · "video": "assets/geradas/01.mp4" (clipe do Higgsfield no lugar da foto)
 // Mesmas regras do PSD: uma fonte no carrossel, texto claro em branco puro, destaque auto, logo pelo contraste.
 import fs from 'node:fs'; import path from 'node:path'; import { spawnSync } from 'node:child_process';
-import { SW, SH, SKILL, pega, lerSpec, carregaFontes, trechos, estiloTexto, htmlTexto, medeLinhas, medeDecor, htmlDecor, corAuto, limpa, estiloParte, htmlBandas, FILTRO_FAIXA, abrePagina, separaTexto, posiciona, precisaTamanho, estiloDestaque, normaliza, corDestaque, baseSlide, logoNoSlide, escolheLogo, LOGOS, familia } from './carrossel-lib.mjs';
+import { SW, SH, SKILL, pega, lerSpec, carregaFontes, trechos, estiloTexto, htmlTexto, medeLinhas, medeDecor, htmlDecor, corAuto, limpa, estiloParte, htmlBandas, FILTRO_FAIXA, abrePagina, separaTexto, posiciona, estiloDestaque, normaliza, corDestaque, baseSlide, logoNoSlide, escolheLogo, LOGOS, familia } from './carrossel-lib.mjs';
 
 const sharp = pega('sharp');
 const args = process.argv.slice(2); const arqSpec = args.find((a) => !a.startsWith('--') && a.endsWith('.json'));
@@ -97,7 +97,7 @@ async function compSlide(i, destaque) {
   // textos
   const fontesUsadas = new Set(); let cursor = 0.35, fimTexto = 0.35; let k = 0;
   let textos = s.textos || [];
-  if (textos.some((t) => t.lugar || precisaTamanho(t))) { if (!pagina) pagina = await abrePagina(chromium, cssFontes); const lg0 = logoNoSlide(spec, i); textos = await posiciona(spec, s, base.png, pagina.page, FONTES, destaque, sharp, lg0 ? [{ x: lg0.x, y: lg0.y, w: lg0.t, h: lg0.t }] : []); }
+  if (textos.some((t) => t.lugar)) { if (!pagina) pagina = await abrePagina(chromium, cssFontes); const lg0 = logoNoSlide(spec, i); textos = await posiciona(spec, s, base.png, pagina.page, FONTES, destaque, sharp, lg0 ? [{ x: lg0.x, y: lg0.y, w: lg0.t, h: lg0.t }] : []); }
   for (const t0 of textos) {
     const tx0 = normaliza(spec, t0.cor === 'auto' ? { ...t0, cor: await corAuto(base.png, t0, sharp) } : t0, FONTES, destaque);
     let tFaixa = 0; const base0 = cursor + (t0.atraso || 0);
