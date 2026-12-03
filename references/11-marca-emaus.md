@@ -58,9 +58,16 @@ Medido na referência e convertido para o quadro 1080x1440:
 | Versículo / citação / assinatura | `avera` (pincel) | Helvetica Neue 55 Roman para a referência ("Habacuque 2:14") | Pincel lê como escrito à mão, íntimo. |
 | Promoção / Black Friday / cupom | Helvetica Neue Black em caixa alta | Helvetica Neue Medium | Peso de cartaz. |
 
-Regra (Tom, dez/2026): **UMA fonte no carrossel inteiro.** Se for Helvetica, a família inteira (cada texto escolhe o peso); se for Jimmy, Skribblugh ou Avera, essa em todos os textos. A coluna "Apoio" acima só vale quando a escolhida é a Helvetica.
+Regra (Tom, dez/2026): **UMA fonte no carrossel inteiro** (o corpo marcado `"apoio": true` fica na Helvetica, como no post de referência; `"apoio": "mesma"` no topo desliga). Se for Helvetica, a família inteira (cada texto escolhe o peso); se for Jimmy, Skribblugh ou Avera, essa em todos os textos. A coluna "Apoio" acima só vale quando a escolhida é a Helvetica.
 
 **Cor e logo:** texto claro é sempre branco puro (#FFFFFF). O destaque `[[assim]]` sai na cor mais forte das imagens do carrossel (`"destaque": "auto"`, ex.: o ouro da luz nas ilustrações). O logo "*ê" entra preto ou branco, o que der mais contraste com o fundo embaixo dele.
+
+**O estilo "Pray and destroy" (post Dfzqf5UFsDR, o carrossel de referência da casa):**
+- Imagem: ilustração em gravura/xilo, paleta sépia-ouro + preto + vermelho-sangue, grão de papel, respingos vermelhos. Correntes, porta, pedra, espada, anjo: um objeto-símbolo grande por slide, com espaço negativo escuro.
+- Título: manuscrito de marcador em caixa alta, cor creme-ouro, **sobre uma faixa de pincel vermelho-escuro (#6B1111) atrás de cada linha**, faixas mais largas que o texto, pontas rasgadas e desencontradas. No carrossel.json: `"faixa": true` no texto (a cor do texto vira a de destaque).
+- O título se divide em dois blocos em volta do sujeito ("TEM BATALHA / QUE NÃO SE VENCE" no alto, "NA FORÇA / DO BRAÇO." embaixo, do outro lado), sempre no vazio da cena, nunca em cima do rosto.
+- Corpo: Helvetica Neue Roman pequena (30–34 px), branca, centralizada ou justificada, no pé; a expressão-chave em **Bold** (não em cor): `"apoio": true` + `"destaque_estilo": "negrito"`, alinhamento `justificado`.
+- Último slide: produto + "DISPONÍVEL EM COLETIVOEMAUS.COM" na mesma faixa.
 
 **A fonte compõe a imagem:** o texto não é legenda jogada em cima. Ele ocupa o espaço que a cena deixa (céu, parede, chão), em tamanho de cartaz, alinhado às linhas da imagem, e a palavra-chave pode ganhar escala própria.
 

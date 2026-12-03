@@ -66,7 +66,7 @@ Todo carrossel novo começa com estas perguntas, juntas, numa mensagem curta. Pu
 5. **Quer o logo?** Se sim: em quais slides (todos, só a capa, capa e final) e onde (topo ou pé; centro, esquerda ou direita). Eu escolho preto ou branco pelo contraste.
 6. **Quer animar?** Nenhum slide (só PSD), um ou alguns (quais? esses saem em MP4 e o resto no PSD), ou o carrossel todo (só MP4, sem PSD; diga se quer também um vídeo único).
 
-Regras fixas (não pergunte): texto claro é sempre branco puro; o destaque `[[assim]]` sai na cor mais forte das imagens (`"destaque": "auto"`); a fonte compõe a imagem (texto grande, no espaço que a cena deixa, alinhado às linhas dela), nunca uma legenda jogada em cima.
+Regras fixas (não pergunte): texto claro é sempre branco puro; o destaque `[[assim]]` sai na cor mais forte das imagens (`"destaque": "auto"`); a fonte compõe a imagem (texto grande, no espaço que a cena deixa, alinhado às linhas dela), nunca uma legenda jogada em cima. Estilo da casa (`11-marca-emaus.md`, "Pray and destroy"): título manuscrito sobre faixa de pincel vermelho (`"faixa": true`), corpo em Helvetica pequena com a expressão-chave em Bold.
 
 Infira o resto e registre como "assumido": tema e frase única (do pedido), arquétipo (pelo resultado: reflexão → share/comentário; lançamento → clique no site; testemunho → follow), tom e elenco do `MARCA.md`, português do Brasil. Teto de créditos do Higgsfield sem perguntar: 30; acima disso, mostre a lista com o custo.
 

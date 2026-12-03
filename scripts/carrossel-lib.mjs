@@ -38,7 +38,7 @@ export const familia = (k) => `M-${k}`;
 // ---------- texto ----------
 export const hex = (c) => { const m = (c || '#ffffff').replace('#', ''); const v = m.length === 3 ? m.split('').map((x) => x + x).join('') : m; return { r: parseInt(v.slice(0, 2), 16), g: parseInt(v.slice(2, 4), 16), b: parseInt(v.slice(4, 6), 16) }; };
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-export const ALIN = { esquerda: 'left', centro: 'center', direita: 'right' };
+export const ALIN = { esquerda: 'left', centro: 'center', direita: 'right', justificado: 'justify', 'justificado-esq': 'justify' };
 export const DESTAQUE = '#E8B04F';
 
 // [[palavra]] vira trecho de destaque: [{t, d}]
@@ -54,10 +54,11 @@ export function estiloTexto(tx, FONTES) {
   const f = FONTES[tx.fonte]; if (!f) throw new Error(`fonte "${tx.fonte}" não existe em fontes-marca.json (opções: ${Object.keys(FONTES).join(', ')})`);
   return {
     left: tx.x + 'px', top: tx.y + 'px', width: (tx.largura || 936) + 'px', fontFamily: `'${familia(tx.fonte)}', ${f.reserva}`, fontWeight: String(f.peso), fontStyle: f.estilo,
-    fontSize: tx.tamanho + 'px', lineHeight: String(tx.entrelinha || 1.1), letterSpacing: ((tx.tracking || 0) / 1000) + 'em', color: tx.cor || '#fff', textAlign: ALIN[tx.alinhamento || 'esquerda'],
+    fontSize: tx.tamanho + 'px', lineHeight: String(tx.entrelinha || 1.1), letterSpacing: ((tx.tracking || 0) / 1000) + 'em', color: tx.cor || '#fff', textAlign: ALIN[tx.alinhamento || 'esquerda'], textAlignLast: { justificado: 'center', 'justificado-esq': 'left' }[tx.alinhamento] || 'auto',
   };
 }
-export const htmlTexto = (tx) => trechos(tx.texto).map((p) => (p.d ? `<span style="color:${tx.destaque || DESTAQUE}">${esc(p.t)}</span>` : esc(p.t))).join('');
+export const estiloDestaque = (tx) => (tx.negrito ? `font-family:'${familia(tx.negrito)}';font-weight:700` : `color:${tx.destaque || DESTAQUE}`);
+export const htmlTexto = (tx) => trechos(tx.texto).map((p) => (p.d ? `<span style="${estiloDestaque(tx)}">${esc(p.t)}</span>` : esc(p.t))).join('');
 
 // página em branco transparente 1080x1440 com as fontes da marca
 export async function abrePagina(chromium, cssFontes) {
@@ -79,7 +80,9 @@ export async function fonteCarregou(page, chave) {
 // UMA fonte por carrossel: spec.fonte = helvetica | jimmy | skribblugh | avera. Na Helvetica, cada texto escolhe "peso".
 export const PESOS = ['ultraleve', 'fina', 'leve', 'regular', 'media', 'negrito', 'pesada', 'black'];
 export function chaveFonte(spec, tx, FONTES) {
-  const fam = spec.fonte || 'helvetica';
+  let fam = spec.fonte || 'helvetica';
+  // texto de apoio (corpo) fica na Helvetica quando a fonte do carrossel é manuscrita, como no post "Pray and destroy"
+  if (fam !== 'helvetica' && tx.apoio && (spec.apoio || 'helvetica') === 'helvetica') fam = 'helvetica';
   if (fam !== 'helvetica') {
     if (!FONTES[fam]) throw new Error(`fonte do carrossel "${fam}" não existe (opções: helvetica, jimmy, skribblugh, avera)`);
     return fam;
@@ -97,9 +100,42 @@ export function corTexto(c) {
   return lum > 0.6 ? '#FFFFFF' : c;
 }
 // normaliza um texto do carrossel.json: fonte do carrossel, cor, destaque
+// faixa: pincelada atrás de cada linha (o título manuscrito sobre a faixa vermelha). Na faixa, o texto sai na cor de destaque.
+export const FAIXA = '#6B1111';
 export function normaliza(spec, tx, FONTES, destaque) {
-  return { ...tx, fonte: chaveFonte(spec, tx, FONTES), cor: corTexto(tx.cor), destaque: tx.destaque && tx.destaque !== 'auto' ? tx.destaque : destaque };
+  const d = tx.destaque && tx.destaque !== 'auto' ? tx.destaque : destaque;
+  const fonte = chaveFonte(spec, tx, FONTES);
+  const faixa = tx.faixa ? (typeof tx.faixa === 'string' ? tx.faixa : spec.faixa_cor || FAIXA) : null;
+  const estilo = tx.destaque_estilo || spec.destaque_estilo || 'cor';
+  // destaque em negrito: na Helvetica o trecho [[...]] vira Bold e mantém a cor do texto
+  const negrito = estilo === 'negrito' && fonte.startsWith('helvetica') ? (fonte.includes('italica') ? 'helvetica-negrito-italica' : 'helvetica-negrito') : null;
+  return { ...tx, fonte, cor: tx.cor ? corTexto(tx.cor) : faixa ? d : '#FFFFFF', destaque: negrito ? null : d, negrito, faixa };
 }
+// filtro SVG da pincelada (borda rasgada + fiapos de pincel seco); determinístico (seed fixa)
+export const FILTRO_FAIXA = `<svg width="0" height="0" style="position:absolute"><filter id="pincel" x="-15%" y="-60%" width="130%" height="220%" color-interpolation-filters="sRGB">
+<feTurbulence type="fractalNoise" baseFrequency="0.018 0.11" numOctaves="3" seed="4" result="n"/>
+<feDisplacementMap in="SourceGraphic" in2="n" scale="20" xChannelSelector="R" yChannelSelector="G" result="d"/>
+<feTurbulence type="fractalNoise" baseFrequency="0.004 0.3" numOctaves="2" seed="9" result="s"/>
+<feColorMatrix in="s" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -4 3.1" result="m"/>
+<feComposite in="d" in2="m" operator="in"/></filter></svg>`;
+// mede as linhas do texto como o navegador quebrou (pra desenhar uma pincelada por linha)
+export async function medeLinhas(page, est, html) {
+  return page.evaluate(async ({ est, html }) => {
+    document.body.innerHTML = ''; const e = document.createElement('div'); e.className = 't'; Object.assign(e.style, est); e.innerHTML = html; document.body.appendChild(e);
+    await document.fonts.ready; const rs = []; const w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT);
+    while (w.nextNode()) { const n = w.currentNode; for (let i = 0; i < n.length; i++) { if (/\s/.test(n.data[i])) continue; const r = document.createRange(); r.setStart(n, i); r.setEnd(n, i + 1); for (const q of r.getClientRects()) rs.push(q); } }
+    const L = [];
+    for (const q of rs) { const l = L.find((x) => Math.abs(x.cy - (q.top + q.height / 2)) < q.height * 0.4); if (l) { l.x0 = Math.min(l.x0, q.left); l.x1 = Math.max(l.x1, q.right); } else L.push({ cy: q.top + q.height / 2, x0: q.left, x1: q.right }); }
+    return L.sort((a, b) => a.cy - b.cy);
+  }, { est, html });
+}
+// uma faixa por linha: um pouco mais larga que o texto, com as pontas desencontradas (como pincel na mão)
+export function htmlBandas(linhas, tx) {
+  const t = tx.tamanho, h = t * (tx.faixa_altura || 1.0), ext = t * 0.38, jit = [0, 0.18, -0.12, 0.22, -0.06, 0.1];
+  return linhas.map((l, i) => { const j = jit[i % jit.length] * t, k = jit[(i + 3) % jit.length] * t;
+    return `<div style="position:absolute;left:${(l.x0 - ext + j).toFixed(1)}px;top:${(l.cy - h / 2 + t * 0.04).toFixed(1)}px;width:${(l.x1 - l.x0 + 2 * ext - j + k).toFixed(1)}px;height:${h.toFixed(1)}px;background:${tx.faixa}"></div>`; }).join('');
+}
+export const caixaBandas = (linhas, tx) => { const t = tx.tamanho; return { x: Math.min(...linhas.map((l) => l.x0)) - t, y: linhas[0].cy - t, x1: Math.max(...linhas.map((l) => l.x1)) + t, y1: linhas.at(-1).cy + t }; };
 
 // a cor de mais destaque das imagens do carrossel (saturada e presente), pros trechos [[...]]
 export async function corDestaque(spec, rel, sharp) {

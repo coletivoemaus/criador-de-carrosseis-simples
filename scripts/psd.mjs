@@ -10,7 +10,7 @@
 // O preview usa as fontes instaladas na máquina ou os arquivos de assets/fonts/marca/;
 // sem elas usa a reserva e avisa. O Photoshop redesenha as camadas de texto ao abrir com a fonte de verdade.
 import fs from 'node:fs'; import path from 'node:path';
-import { SW, SH, pega, lerSpec, carregaFontes, hex, trechos, estiloTexto, htmlTexto, abrePagina, fonteCarregou, DESTAQUE, normaliza, corDestaque, baseSlide, logoNoSlide, escolheLogo, LOGOS } from './carrossel-lib.mjs';
+import { SW, SH, pega, lerSpec, carregaFontes, hex, trechos, estiloTexto, htmlTexto, medeLinhas, htmlBandas, caixaBandas, FILTRO_FAIXA, abrePagina, fonteCarregou, DESTAQUE, normaliza, corDestaque, baseSlide, logoNoSlide, escolheLogo, LOGOS } from './carrossel-lib.mjs';
 
 const { writePsdBuffer } = pega('ag-psd'); const sharp = pega('sharp'); const { chromium } = pega('playwright');
 const [arqSpec, arqSaida] = process.argv.slice(2);
@@ -20,21 +20,32 @@ const N = spec.slides.length, W = SW * N, H = SH;
 let saida = rel(arqSaida || spec.saida || 'resultados/carrossel.psd');
 if (W > 30000) saida = saida.replace(/\.psd$/i, '.psb'); // o Photoshop só abre acima de 30000 px como PSB
 const { FONTES, css } = carregaFontes(spec, rel);
-const PS_ALIN = { esquerda: 'left', centro: 'center', direita: 'right' };
+const PS_ALIN = { esquerda: 'left', centro: 'center', direita: 'right', justificado: 'justify-center', 'justificado-esq': 'justify-left' };
 const raw = async (img) => { const { data, info } = await img.ensureAlpha().raw().toBuffer({ resolveWithObject: true }); return { width: info.width, height: info.height, data: new Uint8ClampedArray(data.buffer, data.byteOffset, data.length) }; };
 
 const { browser, page } = await abrePagina(chromium, css);
 const faltando = new Set();
-async function rasterTexto(tx) {
-  const r = await page.evaluate(async ({ est, html }) => {
+async function rasterHtml(est, html, folga = 0) {
+  const r = await page.evaluate(async ({ est, html, folga }) => {
     document.body.innerHTML = ''; const e = document.createElement('div'); e.className = 't'; Object.assign(e.style, est); e.innerHTML = html; document.body.appendChild(e);
-    await document.fonts.ready; const b = e.getBoundingClientRect();
-    return { x: Math.floor(b.left), y: Math.floor(b.top), w: Math.ceil(b.width), h: Math.ceil(b.height) };
-  }, { est: estiloTexto(tx, FONTES), html: htmlTexto(tx) });
-  if (!(await fonteCarregou(page, tx.fonte))) faltando.add(`${tx.fonte} (${FONTES[tx.fonte].ps})`);
+    await document.fonts.ready; const b = e.getBoundingClientRect(); const f = folga * parseFloat(est.fontSize);
+    return { x: Math.floor(b.left - f), y: Math.floor(b.top - f), w: Math.ceil(b.width + 2 * f), h: Math.ceil(b.height + 2 * f) };
+  }, { est, html, folga });
   const x0 = Math.max(0, r.x), y0 = Math.max(0, r.y), w = Math.min(SW, r.x + r.w) - x0, h = Math.min(SH, r.y + r.h) - y0;
   const png = await page.screenshot({ omitBackground: true, clip: { x: x0, y: y0, width: w, height: h } });
   return { png, x: x0, y: y0, w, h };
+}
+async function rasterTexto(tx) {
+  const ras = await rasterHtml(estiloTexto(tx, FONTES), htmlTexto(tx));
+  if (!(await fonteCarregou(page, tx.fonte))) faltando.add(`${tx.fonte} (${FONTES[tx.fonte].ps})`);
+  return ras;
+}
+// a pincelada atrás das linhas (camada de imagem logo abaixo do texto)
+async function rasterFaixa(tx) {
+  const L = await medeLinhas(page, estiloTexto(tx, FONTES), htmlTexto(tx)); const c = caixaBandas(L, tx);
+  await page.evaluate((h) => { document.body.innerHTML = h; }, `${FILTRO_FAIXA}<div style="position:absolute;left:0;top:0;width:${SW}px;height:${SH}px;filter:url(#pincel)">${htmlBandas(L, tx)}</div>`);
+  const x0 = Math.max(0, Math.floor(c.x)), y0 = Math.max(0, Math.floor(c.y)), w = Math.min(SW, Math.ceil(c.x1)) - x0, h = Math.min(SH, Math.ceil(c.y1)) - y0;
+  return { png: await page.screenshot({ omitBackground: true, clip: { x: x0, y: y0, width: w, height: h } }), x: x0, y: y0 };
 }
 
 // camada de texto editável (ag-psd): caixa de texto com a fonte pelo nome PostScript
@@ -47,7 +58,7 @@ function camadaTexto(tx, ras, left) {
     text: {
       text: partes.map((p) => p.t).join(''), transform: [1, 0, 0, 1, left + tx.x, tx.y], antiAlias: 'smooth', shapeType: 'box',
       boxBounds: [0, 0, tx.largura || 936, Math.ceil(ras.h + tx.tamanho * 0.6)],
-      style: base, styleRuns: partes.map((p) => ({ length: p.t.length, style: p.d ? { ...base, fillColor: hex(tx.destaque || DESTAQUE) } : base })),
+      style: base, styleRuns: partes.map((p) => ({ length: p.t.length, style: !p.d ? base : tx.negrito ? { ...base, font: { name: FONTES[tx.negrito].ps } } : { ...base, fillColor: hex(tx.destaque || DESTAQUE) } })),
       paragraphStyle: { justification: PS_ALIN[tx.alinhamento || 'esquerda'] },
     },
   };
@@ -63,6 +74,7 @@ for (let i = 0; i < N; i++) {
   if (s.foto) console.error(`slide ${i + 1}: ${path.basename(s.foto)}`);
   for (const t0 of s.textos || []) {
     const tx = normaliza(spec, t0, FONTES, destaque);
+    if (tx.faixa) { const fx = await rasterFaixa(tx); pasta.children.push({ name: `Faixa · ${tx.nome || 'texto'}`, left: left + fx.x, top: fx.y, imageData: await raw(sharp(fx.png)) }); comp.push({ input: fx.png, left: fx.x, top: fx.y }); }
     const ras = await rasterTexto(tx);
     const L = camadaTexto(tx, ras, left); L.imageData = await raw(sharp(ras.png)); pasta.children.push(L);
     comp.push({ input: ras.png, left: ras.x, top: ras.y });

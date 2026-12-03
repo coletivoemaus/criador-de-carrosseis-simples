@@ -16,14 +16,15 @@
 //     · "video": "assets/geradas/01.mp4" (clipe do Higgsfield no lugar da foto)
 // Mesmas regras do PSD: uma fonte no carrossel, texto claro em branco puro, destaque auto, logo pelo contraste.
 import fs from 'node:fs'; import path from 'node:path'; import { spawnSync } from 'node:child_process';
-import { SW, SH, SKILL, pega, lerSpec, carregaFontes, trechos, estiloTexto, normaliza, corDestaque, baseSlide, logoNoSlide, escolheLogo, LOGOS, familia } from './carrossel-lib.mjs';
+import { SW, SH, SKILL, pega, lerSpec, carregaFontes, trechos, estiloTexto, htmlTexto, medeLinhas, htmlBandas, FILTRO_FAIXA, abrePagina, estiloDestaque, normaliza, corDestaque, baseSlide, logoNoSlide, escolheLogo, LOGOS, familia } from './carrossel-lib.mjs';
 
 const sharp = pega('sharp');
 const args = process.argv.slice(2); const arqSpec = args.find((a) => !a.startsWith('--') && a.endsWith('.json'));
 if (!arqSpec) { console.log('uso: node scripts/animar.mjs carrossel.json [--slides 1,3 | --todos] [--junto] [--rascunho]'); process.exit(1); }
 const opt = (k) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : null; };
 const { spec, rel } = lerSpec(arqSpec);
-const { FONTES } = carregaFontes(spec, rel);
+const { FONTES, css: cssFontes } = carregaFontes(spec, rel);
+const { chromium } = pega('playwright'); let pagina = null; // só abre o navegador se algum texto tiver faixa
 const OUT = rel(spec.saida_animado || 'resultados/animado'); fs.mkdirSync(OUT, { recursive: true });
 const HF = process.env.HYPERFRAMES || 'hyperframes@0.10.10';
 const BEAT = 0.5; // 120 BPM
@@ -60,10 +61,10 @@ function htmlAnimavel(tx, m) {
     for (const tok of p.t.split(/(\s+)/)) {
       if (!tok) continue;
       if (/^\s+$/.test(tok)) { h += esc(tok); continue; }
-      const cls = p.d ? ' d' : '';
-      if (m === 'letra') { h += `<span class="w${cls}">` + [...tok].map((c) => (nc++, `<span class="c">${esc(c)}</span>`)).join('') + '</span>'; nw++; }
-      else if (m === 'linha') { h += `<span class="m"><span class="w i${cls}">${esc(tok)}</span></span>`; nw++; }
-      else { h += `<span class="w${cls}">${esc(tok)}</span>`; nw++; }
+      const cls = p.d ? ' d' : ''; const sd = p.d && tx.negrito ? ` style="${estiloDestaque(tx)}"` : '';
+      if (m === 'letra') { h += `<span class="w${cls}"${sd}>` + [...tok].map((c) => (nc++, `<span class="c">${esc(c)}</span>`)).join('') + '</span>'; nw++; }
+      else if (m === 'linha') { h += `<span class="m"><span class="w i${cls}"${sd}>${esc(tok)}</span></span>`; nw++; }
+      else { h += `<span class="w${cls}"${sd}>${esc(tok)}</span>`; nw++; }
     }
   }
   return { h, nw, nc };
@@ -96,13 +97,22 @@ async function compSlide(i, destaque) {
   // textos
   const fontesUsadas = new Set(); let cursor = 0.35, fimTexto = 0.35; let k = 0;
   for (const t0 of s.textos || []) {
-    const tx = normaliza(spec, t0, FONTES, destaque); fontesUsadas.add(tx.fonte);
+    const tx = normaliza(spec, t0, FONTES, destaque); fontesUsadas.add(tx.fonte); if (tx.negrito) fontesUsadas.add(tx.negrito);
     const m = modo(tx); const { h, nw, nc } = htmlAnimavel(tx, m); const id = `t${k++}`;
     const est = estiloTexto(tx, FONTES);
+    let tFaixa = 0;
+    if (tx.faixa) { // pincelada por linha: cada faixa "pinta" da esquerda pra direita antes do texto chegar
+      if (!pagina) pagina = await abrePagina(chromium, cssFontes);
+      const L = await medeLinhas(pagina.page, est, htmlTexto(tx));
+      camadas.push(`<div id="${id}f" class="faixa">${htmlBandas(L, tx).replace(/<div style="/g, '<div class="b" style="')}</div>`);
+      const tf = m === 'aparece' && tx.tamanho <= 24 ? 0.15 : cursor + (t0.atraso || 0);
+      tl.push(`tl.fromTo('#${id}f .b',{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0 0% 0 0)',duration:.32,ease:'power3.inOut',stagger:.08},${tf});`);
+      tFaixa = 0.2 + 0.08 * (L.length - 1);
+    }
     camadas.push(`<div id="${id}" class="t" style="${css(est)}">${h}</div>`);
     const D = tx.destaque || destaque;
     const solto = m === 'aparece' && tx.tamanho <= 24; // cabeçalhos entram juntos no começo, sem empurrar o resto
-    let t = solto ? 0.15 : cursor + (t0.atraso || 0); let dur;
+    let t = (solto ? 0.15 : cursor + (t0.atraso || 0)) + tFaixa; let dur;
     if (m === 'nenhuma') { dur = 0; }
     else if (m === 'aparece') { dur = 0.5; tl.push(`tl.fromTo('#${id}',{opacity:0,filter:'blur(6px)'},{opacity:1,filter:'blur(0px)',duration:.5,ease:'power2.out'},${t});`); }
     else if (m === 'palavra') {
@@ -119,7 +129,7 @@ async function compSlide(i, destaque) {
       tl.push(`tl.fromTo('#${id}',{scale:1.05},{scale:1,duration:.35,ease:'power3.out'},${(t + dur - 0.05).toFixed(2)});`); // pancada ao assentar
     }
     // destaque acende depois que a palavra chega
-    if (h.includes(' d') && m !== 'nenhuma') {
+    if (h.includes(' d') && m !== 'nenhuma' && !tx.negrito) {
       const ta = (t + dur * 0.75).toFixed(2);
       tl.push(`tl.fromTo('#${id} .d',{color:'#FFFFFF'},{color:'${D}',duration:.25,ease:'power2.out'},${ta});`);
       if (m !== 'letra') tl.push(`tl.fromTo('#${id} .d',{scale:1},{scale:1.08,duration:.12,ease:'power2.out',yoyo:true,repeat:1},${ta});`);
@@ -158,9 +168,11 @@ html,body{width:${SW}px;height:${SH}px;overflow:hidden;background:#000}
 .t{position:absolute;white-space:pre-wrap;-webkit-font-smoothing:antialiased;font-kerning:normal;text-rendering:geometricPrecision}
 .w,.c{display:inline-block}
 .d{display:inline-block}
+.faixa{position:absolute;left:0;top:0;width:${SW}px;height:${SH}px;filter:url(#pincel)}
 .m{display:inline-block;overflow:hidden;vertical-align:top;padding:.1em .06em .18em;margin:-.1em -.06em -.18em}
 </style></head><body>
 <div id="root" data-composition-id="slide${pad(i)}" data-start="0" data-duration="${D}" data-width="${SW}" data-height="${SH}" data-fps="30">
+${FILTRO_FAIXA}
 <div id="cena" class="clip" data-start="0" data-duration="${D}" data-track-index="1" style="position:absolute;inset:0">
 ${camadas.join('\n').replace(/__D__/g, D)}
 </div></div>
@@ -192,6 +204,7 @@ for (const i of alvo) {
   console.log('ok', mp4, `${D}s`); feitos.push({ mp4, D });
 }
 
+if (pagina) await pagina.browser.close();
 // vídeo único: slides em sequência com "push" lateral de 0,3 s (como o arrastar do carrossel)
 if (junto && feitos.length > 1) {
   const T = 0.3; const ent = feitos.flatMap((f) => ['-i', f.mp4]);
