@@ -10,7 +10,7 @@
 // O preview usa as fontes instaladas na máquina ou os arquivos de assets/fonts/marca/;
 // sem elas usa a reserva e avisa. O Photoshop redesenha as camadas de texto ao abrir com a fonte de verdade.
 import fs from 'node:fs'; import path from 'node:path';
-import { SW, SH, pega, lerSpec, carregaFontes, hex, trechos, estiloTexto, htmlTexto, medeLinhas, htmlBandas, caixaBandas, FILTRO_FAIXA, abrePagina, fonteCarregou, DESTAQUE, normaliza, corDestaque, baseSlide, logoNoSlide, escolheLogo, LOGOS } from './carrossel-lib.mjs';
+import { SW, SH, pega, lerSpec, carregaFontes, hex, trechos, estiloTexto, htmlTexto, medeLinhas, htmlBandas, caixaBandas, FILTRO_FAIXA, abrePagina, separaTexto, fonteCarregou, DESTAQUE, normaliza, corDestaque, baseSlide, logoNoSlide, escolheLogo, LOGOS } from './carrossel-lib.mjs';
 
 const { writePsdBuffer } = pega('ag-psd'); const sharp = pega('sharp'); const { chromium } = pega('playwright');
 const [arqSpec, arqSaida] = process.argv.slice(2);
@@ -20,7 +20,7 @@ const N = spec.slides.length, W = SW * N, H = SH;
 let saida = rel(arqSaida || spec.saida || 'resultados/carrossel.psd');
 if (W > 30000) saida = saida.replace(/\.psd$/i, '.psb'); // o Photoshop só abre acima de 30000 px como PSB
 const { FONTES, css } = carregaFontes(spec, rel);
-const PS_ALIN = { esquerda: 'left', centro: 'center', direita: 'right', justificado: 'justify-center', 'justificado-esq': 'justify-left' };
+const PS_ALIN = { esquerda: 'left', centro: 'center', direita: 'right' };
 const raw = async (img) => { const { data, info } = await img.ensureAlpha().raw().toBuffer({ resolveWithObject: true }); return { width: info.width, height: info.height, data: new Uint8ClampedArray(data.buffer, data.byteOffset, data.length) }; };
 
 const { browser, page } = await abrePagina(chromium, css);
@@ -56,7 +56,7 @@ function camadaTexto(tx, ras, left) {
     name: tx.nome || tx.texto.replace(/\[\[|\]\]/g, '').replace(/\s+/g, ' ').slice(0, 40),
     left: left + ras.x, top: ras.y,
     text: {
-      text: partes.map((p) => p.t).join(''), transform: [1, 0, 0, 1, left + tx.x, tx.y], antiAlias: 'smooth', shapeType: 'box',
+      text: partes.map((p) => p.t).join(''), transform: (() => { const r = ((tx.rotacao || 0) * Math.PI) / 180; return [Math.cos(r), Math.sin(r), -Math.sin(r), Math.cos(r), left + tx.x, tx.y]; })(), antiAlias: 'smooth', shapeType: 'box',
       boxBounds: [0, 0, tx.largura || 936, Math.ceil(ras.h + tx.tamanho * 0.6)],
       style: base, styleRuns: partes.map((p) => ({ length: p.t.length, style: !p.d ? base : tx.negrito ? { ...base, font: { name: FONTES[tx.negrito].ps } } : { ...base, fillColor: hex(tx.destaque || DESTAQUE) } })),
       paragraphStyle: { justification: PS_ALIN[tx.alinhamento || 'esquerda'] },
@@ -72,9 +72,12 @@ for (let i = 0; i < N; i++) {
   const base = await baseSlide(s, rel, sharp); const comp = [{ input: base.png, left: 0, top: 0 }];
   for (const p of base.pecas) pasta.children.push({ name: p.nome, left: left + p.x, top: p.y, imageData: await raw(sharp(p.png)) });
   if (s.foto) console.error(`slide ${i + 1}: ${path.basename(s.foto)}`);
-  for (const t0 of s.textos || []) {
-    const tx = normaliza(spec, t0, FONTES, destaque);
-    if (tx.faixa) { const fx = await rasterFaixa(tx); pasta.children.push({ name: `Faixa · ${tx.nome || 'texto'}`, left: left + fx.x, top: fx.y, imageData: await raw(sharp(fx.png)) }); comp.push({ input: fx.png, left: fx.x, top: fx.y }); }
+  const pecasTexto = [];
+  for (const t0 of s.textos || []) pecasTexto.push(...(await separaTexto(page, normaliza(spec, t0, FONTES, destaque), FONTES)));
+  for (const tx of pecasTexto.filter((q) => q.faixa)) { // faixas primeiro: nenhuma cobre o texto da linha vizinha
+    const fx = await rasterFaixa(tx); pasta.children.push({ name: `Faixa · ${tx.nome || 'texto'}`, left: left + fx.x, top: fx.y, imageData: await raw(sharp(fx.png)) }); comp.push({ input: fx.png, left: fx.x, top: fx.y });
+  }
+  for (const tx of pecasTexto) {
     const ras = await rasterTexto(tx);
     const L = camadaTexto(tx, ras, left); L.imageData = await raw(sharp(ras.png)); pasta.children.push(L);
     comp.push({ input: ras.png, left: ras.x, top: ras.y });

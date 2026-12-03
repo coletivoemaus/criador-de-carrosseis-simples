@@ -38,7 +38,7 @@ export const familia = (k) => `M-${k}`;
 // ---------- texto ----------
 export const hex = (c) => { const m = (c || '#ffffff').replace('#', ''); const v = m.length === 3 ? m.split('').map((x) => x + x).join('') : m; return { r: parseInt(v.slice(0, 2), 16), g: parseInt(v.slice(2, 4), 16), b: parseInt(v.slice(4, 6), 16) }; };
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-export const ALIN = { esquerda: 'left', centro: 'center', direita: 'right', justificado: 'justify', 'justificado-esq': 'justify' };
+export const ALIN = { esquerda: 'left', centro: 'center', direita: 'right' };
 export const DESTAQUE = '#E8B04F';
 
 // [[palavra]] vira trecho de destaque: [{t, d}]
@@ -54,7 +54,8 @@ export function estiloTexto(tx, FONTES) {
   const f = FONTES[tx.fonte]; if (!f) throw new Error(`fonte "${tx.fonte}" não existe em fontes-marca.json (opções: ${Object.keys(FONTES).join(', ')})`);
   return {
     left: tx.x + 'px', top: tx.y + 'px', width: (tx.largura || 936) + 'px', fontFamily: `'${familia(tx.fonte)}', ${f.reserva}`, fontWeight: String(f.peso), fontStyle: f.estilo,
-    fontSize: tx.tamanho + 'px', lineHeight: String(tx.entrelinha || 1.1), letterSpacing: ((tx.tracking || 0) / 1000) + 'em', color: tx.cor || '#fff', textAlign: ALIN[tx.alinhamento || 'esquerda'], textAlignLast: { justificado: 'center', 'justificado-esq': 'left' }[tx.alinhamento] || 'auto',
+    fontSize: tx.tamanho + 'px', lineHeight: String(tx.entrelinha || 1.1), letterSpacing: ((tx.tracking || 0) / 1000) + 'em', color: tx.cor || '#fff', textAlign: ALIN[tx.alinhamento] || 'left',
+    ...(tx.rotacao ? { transform: `rotate(${tx.rotacao}deg)`, transformOrigin: '0 0' } : {}),
   };
 }
 export const estiloDestaque = (tx) => (tx.negrito ? `font-family:'${familia(tx.negrito)}';font-weight:700` : `color:${tx.destaque || DESTAQUE}`);
@@ -121,7 +122,7 @@ export const FILTRO_FAIXA = `<svg width="0" height="0" style="position:absolute"
 // mede as linhas do texto como o navegador quebrou (pra desenhar uma pincelada por linha)
 export async function medeLinhas(page, est, html) {
   return page.evaluate(async ({ est, html }) => {
-    document.body.innerHTML = ''; const e = document.createElement('div'); e.className = 't'; Object.assign(e.style, est); e.innerHTML = html; document.body.appendChild(e);
+    document.body.innerHTML = ''; const e = document.createElement('div'); e.className = 't'; Object.assign(e.style, est); e.style.transform = 'none'; e.innerHTML = html; document.body.appendChild(e);
     await document.fonts.ready; const rs = []; const w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT);
     while (w.nextNode()) { const n = w.currentNode; for (let i = 0; i < n.length; i++) { if (/\s/.test(n.data[i])) continue; const r = document.createRange(); r.setStart(n, i); r.setEnd(n, i + 1); for (const q of r.getClientRects()) rs.push(q); } }
     const L = [];
@@ -132,10 +133,11 @@ export async function medeLinhas(page, est, html) {
 // uma faixa por linha: um pouco mais larga que o texto, com as pontas desencontradas (como pincel na mão)
 export function htmlBandas(linhas, tx) {
   const t = tx.tamanho, h = t * (tx.faixa_altura || 1.0), ext = t * 0.38, jit = [0, 0.18, -0.12, 0.22, -0.06, 0.1];
-  return linhas.map((l, i) => { const j = jit[i % jit.length] * t, k = jit[(i + 3) % jit.length] * t;
+  const b = linhas.map((l, i) => { const j = jit[i % jit.length] * t, k = jit[(i + 3) % jit.length] * t;
     return `<div style="position:absolute;left:${(l.x0 - ext + j).toFixed(1)}px;top:${(l.cy - h / 2 + t * 0.04).toFixed(1)}px;width:${(l.x1 - l.x0 + 2 * ext - j + k).toFixed(1)}px;height:${h.toFixed(1)}px;background:${tx.faixa}"></div>`; }).join('');
+  return tx.rotacao ? `<div style="position:absolute;left:0;top:0;width:100%;height:100%;transform-origin:${tx.x}px ${tx.y}px;transform:rotate(${tx.rotacao}deg)">${b}</div>` : b;
 }
-export const caixaBandas = (linhas, tx) => { const t = tx.tamanho; return { x: Math.min(...linhas.map((l) => l.x0)) - t, y: linhas[0].cy - t, x1: Math.max(...linhas.map((l) => l.x1)) + t, y1: linhas.at(-1).cy + t }; };
+export const caixaBandas = (linhas, tx) => { const t = tx.tamanho * (tx.rotacao ? 2.5 : 1); return { x: Math.min(...linhas.map((l) => l.x0)) - t, y: linhas[0].cy - t, x1: Math.max(...linhas.map((l) => l.x1)) + t, y1: linhas.at(-1).cy + t }; };
 
 // a cor de mais destaque das imagens do carrossel (saturada e presente), pros trechos [[...]]
 export async function corDestaque(spec, rel, sharp) {
@@ -207,4 +209,30 @@ export async function escolheLogo(basePng, lg, sharp) {
   const { data } = await sharp(basePng).extract({ left: lg.x, top: lg.y, width: lg.t, height: lg.t }).removeAlpha().raw().toBuffer({ resolveWithObject: true });
   let s = 0; for (let i = 0; i < data.length; i += 3) s += 0.2126 * data[i] + 0.7152 * data[i + 1] + 0.0722 * data[i + 2];
   return s / (data.length / 3) / 255 > 0.55 ? 'preto' : 'branco';
+}
+
+// "separar": "palavras" | "linhas": cada palavra (ou linha) vira um texto próprio, no lugar exato em que o navegador a pôs,
+// pra compor a imagem mexendo em cada uma. "ajustes": { "2": {dx, dy, tamanho, rotacao}, "TREVAS": {...} } (por posição, a partir de 1, ou pela palavra).
+export async function separaTexto(page, tx, FONTES) {
+  if (!tx.separar) return [tx];
+  const pecas = await page.evaluate(async ({ est, partes, modo }) => {
+    document.body.innerHTML = ''; const e = document.createElement('div'); e.className = 't'; Object.assign(e.style, est); e.style.transform = 'none'; document.body.appendChild(e);
+    const sp = [];
+    for (const p of partes) for (const tok of p.t.split(/(\s+)/)) {
+      if (!tok) continue; if (/^\s+$/.test(tok)) { e.appendChild(document.createTextNode(tok)); continue; }
+      const s = document.createElement('span'); s.textContent = tok; e.appendChild(s); sp.push({ s, d: p.d });
+    }
+    await document.fonts.ready;
+    const out = sp.map(({ s, d }) => { const r = s.getBoundingClientRect(); return { t: s.textContent, d, x: r.left, cy: r.top + r.height / 2, w: r.width }; });
+    if (modo !== 'linhas') return out;
+    const L = []; for (const o of out) { const l = L.find((q) => Math.abs(q.cy - o.cy) < 4); if (l && l.d === o.d) { l.t += ' ' + o.t; l.w = o.x + o.w - l.x; } else L.push({ ...o }); }
+    return L;
+  }, { est: estiloTexto(tx, FONTES), partes: trechos(tx.texto), modo: tx.separar });
+  const lh = tx.tamanho * (tx.entrelinha || 1.1); const aj = tx.ajustes || {};
+  return pecas.map((p, i) => {
+    const a = aj[String(i + 1)] || aj[p.t] || {};
+    return { ...tx, separar: null, alinhamento: 'esquerda', nome: `${tx.nome || 'Texto'} · ${p.t}`, texto: p.d ? `[[${p.t}]]` : p.t,
+      x: Math.round(p.x + (a.dx || 0)), y: Math.round(p.cy - lh / 2 + (a.dy || 0)), largura: Math.ceil(p.w * ((a.tamanho || tx.tamanho) / tx.tamanho)) + tx.tamanho,
+      tamanho: a.tamanho || tx.tamanho, rotacao: a.rotacao ?? tx.rotacao, ordem: i };
+  });
 }

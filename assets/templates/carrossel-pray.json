@@ -24,7 +24,27 @@
      "y": 250,
      "largura": 800,
      "alinhamento": "centro",
-     "entrelinha": 1.25
+     "entrelinha": 1.25,
+     "separar": "linhas",
+     "ajustes": {
+      "1": {
+       "rotacao": -3,
+       "dx": -20
+      },
+      "2": {
+       "rotacao": 1.5,
+       "dx": 10
+      },
+      "3": {
+       "rotacao": -1,
+       "dx": -6
+      },
+      "4": {
+       "rotacao": 2.5,
+       "dx": 24,
+       "dy": 6
+      }
+     }
     },
     {
      "nome": "Corpo",
@@ -44,13 +64,21 @@
    "textos": [
     {
      "nome": "Título A",
-     "texto": "TEM BATALHA\nQUE NÃO SE VENCE",
+     "texto": "TEM BATALHA\nQUE NÃO SE [[VENCE]]",
      "faixa": true,
      "tamanho": 64,
      "x": 110,
      "y": 150,
      "largura": 700,
-     "entrelinha": 1.25
+     "entrelinha": 1.25,
+     "separar": "palavras",
+     "ajustes": {
+      "VENCE": {
+       "tamanho": 110,
+       "rotacao": -6,
+       "dy": -18
+      }
+     }
     },
     {
      "nome": "Título B",
@@ -90,7 +118,7 @@
      "x": 80,
      "y": 1240,
      "largura": 920,
-     "alinhamento": "justificado",
+     "alinhamento": "centro",
      "entrelinha": 1.2
     }
    ]

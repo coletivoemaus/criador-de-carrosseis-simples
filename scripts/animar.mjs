@@ -16,7 +16,7 @@
 //     · "video": "assets/geradas/01.mp4" (clipe do Higgsfield no lugar da foto)
 // Mesmas regras do PSD: uma fonte no carrossel, texto claro em branco puro, destaque auto, logo pelo contraste.
 import fs from 'node:fs'; import path from 'node:path'; import { spawnSync } from 'node:child_process';
-import { SW, SH, SKILL, pega, lerSpec, carregaFontes, trechos, estiloTexto, htmlTexto, medeLinhas, htmlBandas, FILTRO_FAIXA, abrePagina, estiloDestaque, normaliza, corDestaque, baseSlide, logoNoSlide, escolheLogo, LOGOS, familia } from './carrossel-lib.mjs';
+import { SW, SH, SKILL, pega, lerSpec, carregaFontes, trechos, estiloTexto, htmlTexto, medeLinhas, htmlBandas, FILTRO_FAIXA, abrePagina, separaTexto, estiloDestaque, normaliza, corDestaque, baseSlide, logoNoSlide, escolheLogo, LOGOS, familia } from './carrossel-lib.mjs';
 
 const sharp = pega('sharp');
 const args = process.argv.slice(2); const arqSpec = args.find((a) => !a.startsWith('--') && a.endsWith('.json'));
@@ -97,22 +97,26 @@ async function compSlide(i, destaque) {
   // textos
   const fontesUsadas = new Set(); let cursor = 0.35, fimTexto = 0.35; let k = 0;
   for (const t0 of s.textos || []) {
-    const tx = normaliza(spec, t0, FONTES, destaque); fontesUsadas.add(tx.fonte); if (tx.negrito) fontesUsadas.add(tx.negrito);
-    const m = modo(tx); const { h, nw, nc } = htmlAnimavel(tx, m); const id = `t${k++}`;
-    const est = estiloTexto(tx, FONTES);
-    let tFaixa = 0;
-    if (tx.faixa) { // pincelada por linha: cada faixa "pinta" da esquerda pra direita antes do texto chegar
-      if (!pagina) pagina = await abrePagina(chromium, cssFontes);
-      const L = await medeLinhas(pagina.page, est, htmlTexto(tx));
-      camadas.push(`<div id="${id}f" class="faixa">${htmlBandas(L, tx).replace(/<div style="/g, '<div class="b" style="')}</div>`);
-      const tf = m === 'aparece' && tx.tamanho <= 24 ? 0.15 : cursor + (t0.atraso || 0);
-      tl.push(`tl.fromTo('#${id}f .b',{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0 0% 0 0)',duration:.32,ease:'power3.inOut',stagger:.08},${tf});`);
-      tFaixa = 0.2 + 0.08 * (L.length - 1);
+    const tx0 = normaliza(spec, t0, FONTES, destaque);
+    let tFaixa = 0; const base0 = cursor + (t0.atraso || 0);
+    if (tx0.faixa || tx0.separar) { if (!pagina) pagina = await abrePagina(chromium, cssFontes); }
+    const grupo = tx0.separar ? await separaTexto(pagina.page, tx0, FONTES) : [tx0];
+    if (tx0.faixa) { // pincelada por linha (ou por peça separada): cada faixa "pinta" da esquerda pra direita antes do texto chegar
+      const fid = `f${k}`; let bandas = '', nb = 0;
+      for (const p of grupo) { const L = await medeLinhas(pagina.page, estiloTexto(p, FONTES), htmlTexto(p)); nb += L.length; bandas += htmlBandas(L, p).replace(/<div style="position:absolute;left:(?!0;)/g, '<div class="b" style="position:absolute;left:'); }
+      camadas.push(`<div id="${fid}" class="faixa">${bandas}</div>`);
+      tl.push(`tl.fromTo('#${fid} .b',{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0 0% 0 0)',duration:.32,ease:'power3.inOut',stagger:.08},${base0});`);
+      tFaixa = 0.2 + 0.08 * (nb - 1);
     }
+    let fimGrupo = 0; const sep = grupo.length > 1;
+    for (const tx of grupo) {
+    fontesUsadas.add(tx.fonte); if (tx.negrito) fontesUsadas.add(tx.negrito);
+    const m = modo(sep ? { ...tx, texto: tx0.texto } : tx); const { h, nw, nc } = htmlAnimavel(tx, m); const id = `t${k++}`;
+    const est = estiloTexto(tx, FONTES);
     camadas.push(`<div id="${id}" class="t" style="${css(est)}">${h}</div>`);
     const D = tx.destaque || destaque;
     const solto = m === 'aparece' && tx.tamanho <= 24; // cabeçalhos entram juntos no começo, sem empurrar o resto
-    let t = (solto ? 0.15 : cursor + (t0.atraso || 0)) + tFaixa; let dur;
+    let t = (solto ? 0.15 : base0) + tFaixa + (sep ? tx.ordem * (m === 'letra' ? 0.16 : 0.09) : 0); let dur;
     if (m === 'nenhuma') { dur = 0; }
     else if (m === 'aparece') { dur = 0.5; tl.push(`tl.fromTo('#${id}',{opacity:0,filter:'blur(6px)'},{opacity:1,filter:'blur(0px)',duration:.5,ease:'power2.out'},${t});`); }
     else if (m === 'palavra') {
@@ -134,7 +138,9 @@ async function compSlide(i, destaque) {
       tl.push(`tl.fromTo('#${id} .d',{color:'#FFFFFF'},{color:'${D}',duration:.25,ease:'power2.out'},${ta});`);
       if (m !== 'letra') tl.push(`tl.fromTo('#${id} .d',{scale:1},{scale:1.08,duration:.12,ease:'power2.out',yoyo:true,repeat:1},${ta});`);
     }
-    if (!solto) { cursor = Math.ceil((t + dur + 0.2) / (BEAT / 2)) * (BEAT / 2); fimTexto = Math.max(fimTexto, t + dur); }
+    if (!solto) fimGrupo = Math.max(fimGrupo, t + dur);
+    }
+    if (fimGrupo) { cursor = Math.ceil((fimGrupo + 0.2) / (BEAT / 2)) * (BEAT / 2); fimTexto = Math.max(fimTexto, fimGrupo); }
   }
 
   // logo pelo contraste, entra no primeiro tempo
